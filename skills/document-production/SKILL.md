@@ -1,6 +1,6 @@
 ---
 name: document-production
-description: Prepare a client's documents for production to another party in a small matter with no hosted review platform. Records the attorney's decision on every document (Produce, Redact, Withhold, Not Responsive), applies and verifies redactions, runs a ten-check gate against producing privileged or unreviewed material by mistake, stamps Bates numbers and confidentiality designations, and builds the production folder with a metadata file, text files, and a privilege log. Starts from a folder-mode review made with the production-review skill. Includes a form ESI protocol for small matters. The attorney decides everything and delivers the production; the skill sends nothing. MANDATORY TRIGGERS — document production, prepare a production, produce the client's documents, production set, Bates stamp, Bates numbers, redact, redaction, privilege log, load file, production format, ESI protocol for a small case, clawback order.
+description: Prepare a client's documents for production to another party in a small matter with no hosted review platform. Records the attorney's decision on every document (Produce, Redact, Withhold, Not Responsive), applies and verifies redactions, runs a ten-check gate against producing privileged or unreviewed material by mistake, stamps Bates numbers and confidentiality designations, and builds the production folder with a metadata file, text files, and a privilege log. Starts from a folder-mode review made with the document-review skill. Includes a form ESI protocol for small matters. The attorney decides everything and delivers the production; the skill sends nothing. MANDATORY TRIGGERS — document production, prepare a production, produce the client's documents, production set, Bates stamp, Bates numbers, redact, redaction, privilege log, load file, production format, ESI protocol for a small case, clawback order.
 ---
 
 # Document Production
@@ -26,7 +26,7 @@ Say these plainly to the attorney at the start and again at sign-off.
 
 ## The review comes first
 
-The documents are read once, in the production-review skill's folder mode. That review numbers every file, opens the email, runs OCR, applies the counsel screen, and builds the log. This skill starts from that review's register and log and inventories nothing itself.
+The documents are read once, in the document-review skill's folder mode. That review numbers every file, opens the email, runs OCR, applies the counsel screen, and builds the log. This skill starts from that review's register and log and inventories nothing itself.
 
 - The review's control numbers (`DOC-000001`) stay as the internal key. Bates numbers are assigned only to what is produced, at the build, in production order.
 - Claude may propose only for a document that has an entry in the review's log. The script refuses any other proposal. If the review is incomplete, finish it first.
@@ -41,7 +41,7 @@ The documents are read once, in the production-review skill's folder mode. That 
 
 ## Scripts
 
-`references/scripts.md` lists each script, what it needs installed, and what it has and has not been tested on. Read it before the first run. Run every script as `python3 -I -B <script>.py <production.json> [arguments]`. The scripts use the production-review skill's library, so the two skills must be installed together.
+`references/scripts.md` lists each script, what it needs installed, and what it has and has not been tested on. Read it before the first run. Run every script as `python3 -I -B <script>.py <production.json> [arguments]`. The scripts use the document-review skill's library, so the two skills must be installed together.
 
 | Script | Use |
 |---|---|

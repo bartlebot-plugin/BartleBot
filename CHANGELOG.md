@@ -2,6 +2,10 @@
 
 Entries name no firm, person, client, or case. The maintaining firm keeps the detailed build history separately.
 
+## v2.20.1 — 2026-12-17
+
+- **Renamed: production-review is now document-review.** The skill reviews more than productions received from another party: it also takes a second pass over documents a firm already hosts on a platform, and reviews documents a client collected. The skill's folder, name, and heading changed, and "document review" was added to the phrases that start it. The document-production skill, the help skill, and Getting Started use the new name. The optional environment variable for the email packages is now `DOCUMENT_REVIEW_LIBS`; the older `PRODUCTION_REVIEW_LIBS` still works. Nothing else in either skill changed, and a review or production already under way is not affected: its settings files do not name the skill.
+
 ## v2.20.0 — 2026-12-17
 
 - **New: production-review and document-production.** Two skills for document work. *production-review* reviews a set of documents and builds a coding log with proposed chronology rows; its folder mode handles a small set with no review platform, including PST, MSG, and EML email, scans, and screenshots. Its platform mode is a preview: the Lexbe profile is not final. *document-production* prepares a client's documents for production in a small matter: the attorney decides each document in a spreadsheet, and the skill redacts, runs ten checks against producing privileged material by mistake, stamps Bates numbers, and writes the production folder and a privilege log. It includes a form ESI protocol for small matters. Neither skill sends anything; the attorney delivers the production. Both are listed in the help skill and Getting Started.

@@ -1,4 +1,4 @@
-# Production-review scripts
+# Document-review scripts
 
 Thirteen scripts in `scripts/`. None of them names a firm, a case, or a review platform; everything specific comes from one settings file per review (`review.json`; see `review-settings.example.json`). Run each as:
 
@@ -41,7 +41,7 @@ Order of work in folder mode: `inventory.py` (which runs `messages.py` and then 
 ## Email in folder mode
 
 - **Convert before numbering.** Attachments are numbered in sequence right after their message, with the message recorded as the parent. That only works if the email is opened before anything is numbered, so `inventory.py` stops when a needed package is missing. `--without-email` overrides this and numbers the email files as unread.
-- **The packages do not come with the plugin.** Install them where the scripts run (`pip install --target <folder> extract-msg libpff-python reportlab`) and pass `--libs <folder>`, or set `PRODUCTION_REVIEW_LIBS`. In a session whose scratch space is cleared afterward they must be installed again each session.
+- **The packages do not come with the plugin.** Install them where the scripts run (`pip install --target <folder> extract-msg libpff-python reportlab`) and pass `--libs <folder>`, or set `DOCUMENT_REVIEW_LIBS` (the older name `PRODUCTION_REVIEW_LIBS` still works). In a session whose scratch space is cleared afterward they must be installed again each session.
 - **Containers.** A `.pst` or a `.zip` has no number; what came out of it does. Containers are listed at the foot of `register.csv`.
 - **Times** are stored in UTC with the sender's own offset when the transport headers give one, and shown in the settings' `time_zone`. Say which zone the rulings file chose, and why.
 - **The counsel screen** (`counsel_addresses`: addresses, domains, or names). A message whose From, To, CC, or BCC line matches is set aside before anyone reads it. It is never indexed, searched, or described in the log. A copy of the message and its attachments is kept under `aside/` in the working folder for the attorney only (`counsel_aside_copies`; set it to false to keep no copy); no script reads that folder back, and Claude does not open it. `logbook.py add-screened` gives each one a row with the stop flag, its parties, and its sent time. The screen reads header lines only: it does not catch counsel's words quoted or forwarded inside another message. When a client has sent the documents to the lawyer by email, nearly every message will match, and the attachments (the documents themselves) are set aside with them; the attorney then decides how to release them.

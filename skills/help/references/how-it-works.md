@@ -27,7 +27,7 @@ A plain-language guide for new users. Commands are typed as `/bartlebot:<name>` 
 - Draft requests for production, interrogatories, or requests for admission — `/bartlebot:discovery-draft`.
 - Analyze discovery served on us, calendar the response date, chart each request with suggested objections, then draft responses — `/bartlebot:discovery-respond`.
 - Write a meet-and-confer letter about the other side's deficient responses, following the court's conferral rule — `/bartlebot:discovery-meet-and-confer-letter`.
-- Review a set of documents and build a coding log with proposed chronology rows: a second pass over documents exported from a review platform, or the whole review of a small set from a folder, including email files, with no platform — the production-review skill.
+- Review a set of documents and build a coding log with proposed chronology rows: a second pass over documents exported from a review platform, or the whole review of a small set from a folder, including email files, with no platform — the document-review skill.
 - Prepare a client's documents for production in a small matter with no review platform (the attorney's decisions, redactions, a check against producing privileged material by mistake, Bates numbers, and a privilege log) — the document-production skill.
 - Prepare a deposition outline for a named witness — `/bartlebot:draft-deposition-outline`.
 

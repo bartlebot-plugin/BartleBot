@@ -1,6 +1,6 @@
 # Review rulings: {Case Name}, {name of the document set}
 
-*Kept in the case's `work-product/` folder as `review-rulings.md`. The production-review skill reads this file before coding anything and adds to it after every batch. Case-specific rulings live here, never in the skill. Use this template when the skill reviews a whole set from a folder; use the hot-document template when it takes a second pass over documents a platform already holds.*
+*Kept in the case's `work-product/` folder as `review-rulings.md`. The document-review skill reads this file before coding anything and adds to it after every batch. Case-specific rulings live here, never in the skill. Use this template when the skill reviews a whole set from a folder; use the hot-document template when it takes a second pass over documents a platform already holds.*
 
 ## The set
 

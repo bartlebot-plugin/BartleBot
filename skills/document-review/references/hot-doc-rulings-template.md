@@ -1,6 +1,6 @@
 # Hot-document rulings: {Case Name}
 
-*Kept in the case's `work-product/` folder as `hot-doc-rulings.md`. The production-review skill reads this file before coding anything and adds to it after every batch. Case-specific rulings live here, never in the skill.*
+*Kept in the case's `work-product/` folder as `hot-doc-rulings.md`. The document-review skill reads this file before coding anything and adds to it after every batch. Case-specific rulings live here, never in the skill.*
 
 ## What "Hot" means in this case
 

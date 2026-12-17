@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared helpers for the production-review scripts.
+"""Shared helpers for the document-review scripts.
 
 Every script takes the path of a review settings file (review.json) as its
 first argument. The settings name the briefcase, the export log, the working

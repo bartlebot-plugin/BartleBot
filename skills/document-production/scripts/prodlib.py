@@ -3,11 +3,11 @@
 
 Every script takes the path of a production settings file (production.json) as
 its first argument. That file points to the settings file of the review the
-production starts from (review.json, written for the production-review skill
+production starts from (review.json, written for the document-review skill
 in folder mode). The review supplies the document numbers, the families, the
 text, the counsel screen, and the coding log; nothing is inventoried twice.
 
-These scripts use the production-review skill's own library and do not carry
+These scripts use the document-review skill's own library and do not carry
 a copy of it. Both skills ship in the same plugin, side by side.
 
 Run every script as:  python3 -I -B <script>.py <production.json> [arguments]
@@ -25,9 +25,9 @@ import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REVIEW_SCRIPTS = os.path.normpath(os.path.join(HERE, '..', '..', 'production-review', 'scripts'))
+REVIEW_SCRIPTS = os.path.normpath(os.path.join(HERE, '..', '..', 'document-review', 'scripts'))
 if not os.path.isfile(os.path.join(REVIEW_SCRIPTS, 'prlib.py')):
-    print('STOP: the production-review skill was not found beside this one (%s). The document-production scripts need its library.' % REVIEW_SCRIPTS)
+    print('STOP: the document-review skill was not found beside this one (%s). The document-production scripts need its library.' % REVIEW_SCRIPTS)
     sys.exit(1)
 sys.path.insert(0, HERE)
 sys.path.insert(1, REVIEW_SCRIPTS)

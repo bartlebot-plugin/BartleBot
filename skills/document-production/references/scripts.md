@@ -6,7 +6,7 @@ Run each script as:
 
     python3 -I -B <script>.py <production.json> [arguments]
 
-`production.json` points to the review's `review.json` (the production-review skill, folder mode). These scripts use that skill's library; the two skills ship side by side in the plugin, and the scripts stop with a message if the other is missing. They need `openpyxl`, `pypdf`, `reportlab`, `Pillow`, `pdftotext` and `pdftoppm` (poppler), and Tesseract with `pytesseract`. Nothing is ever sent anywhere.
+`production.json` points to the review's `review.json` (the document-review skill, folder mode). These scripts use that skill's library; the two skills ship side by side in the plugin, and the scripts stop with a message if the other is missing. They need `openpyxl`, `pypdf`, `reportlab`, `Pillow`, `pdftotext` and `pdftoppm` (poppler), and Tesseract with `pytesseract`. Nothing is ever sent anywhere.
 
 | Script | What it does | When |
 |---|---|---|
@@ -19,7 +19,7 @@ Run each script as:
 
 ## How the attorney decides
 
-1. Claude reviews the documents first (production-review). A proposal is refused for a document that has no entry in the review's log.
+1. Claude reviews the documents first (document-review). A proposal is refused for a document that has no entry in the review's log.
 2. Claude records proposals (`decide.py propose`, `redact.py propose`) and writes the sheet (`decide.py sheet`).
 3. The attorney opens `decisions.xlsx`. The Decisions tab has eight columns, the first three frozen so the proposal stays in view: Document No. (a link that opens the file), Title, Proposed Action and Why (with any caution highlighted), Accept (Y), Or Your Decision, Privilege Type, Privilege Log Description (drafted by Claude for a proposed withholding; the attorney edits it, or picks an excused category), and Designation. For a message the counsel screen set aside, the link opens the attorney-only copy.
 4. The four decisions are Produce, Redact, Withhold (privileged), and Not Responsive.

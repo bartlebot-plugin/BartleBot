@@ -53,7 +53,7 @@ the script says which files it could not open; inventory.py then refuses to
 number the set, because converting the email later would separate
 attachments from their messages. Give --libs a folder the packages were
 installed into (pip install --target <folder> extract-msg libpff-python), or
-set PRODUCTION_REVIEW_LIBS. reportlab is needed to make the PDFs.
+set DOCUMENT_REVIEW_LIBS. reportlab is needed to make the PDFs.
 """
 import datetime
 import email
@@ -76,7 +76,7 @@ ZIP_LIMIT = 2000
 
 
 def add_libs(args):
-    for d in ([args[args.index('--libs') + 1]] if '--libs' in args else []) + [os.environ.get('PRODUCTION_REVIEW_LIBS', '')]:
+    for d in ([args[args.index('--libs') + 1]] if '--libs' in args else []) + [os.environ.get('DOCUMENT_REVIEW_LIBS', ''), os.environ.get('PRODUCTION_REVIEW_LIBS', '')]:
         d = os.path.expanduser(d)
         if d and os.path.isdir(d) and d not in sys.path:
             sys.path.insert(1, d)

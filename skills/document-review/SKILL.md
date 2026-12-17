@@ -1,9 +1,9 @@
 ---
-name: production-review
-description: Review a set of documents and build a coding log with a title, date, coding, issue and witness tags, basis, and follow-up for every document, while proposing chronology rows for the attorney's approval. Two modes. Platform mode takes a second pass over documents exported from the firm's review platform (Lexbe by default) and returns the log for a batch metadata update. Folder mode reviews a whole small set from a folder with no platform — PDFs, scans, screenshots, and email files (PST, MSG, EML) — numbering each document, reading scans by OCR, and setting aside messages to or from counsel. MANDATORY TRIGGERS — production review, review this production, review these documents, hot doc log, hot document log, recode the hot docs, coding log, first-pass log, document review without a platform, review the client's documents, review this PST, Lexbe briefcase, Lexbe export, batch metadata update, which of these belong in the chronology.
+name: document-review
+description: Review a set of documents and build a coding log with a title, date, coding, issue and witness tags, basis, and follow-up for every document, while proposing chronology rows for the attorney's approval. Two modes. Platform mode takes a second pass over documents exported from the firm's review platform (Lexbe by default) and returns the log for a batch metadata update. Folder mode reviews a whole small set from a folder with no platform — PDFs, scans, screenshots, and email files (PST, MSG, EML) — numbering each document, reading scans by OCR, and setting aside messages to or from counsel. MANDATORY TRIGGERS — document review, production review, review this production, review these documents, hot doc log, hot document log, recode the hot docs, coding log, first-pass log, document review without a platform, review the client's documents, review this PST, Lexbe briefcase, Lexbe export, batch metadata update, which of these belong in the chronology.
 ---
 
-# Production Review
+# Document Review
 
 Review every document in a set. Produce (1) a coding log with one row per document; (2) proposed chronology rows, charted only after the attorney approves them; and (3) a list of follow-ups. Work slowly. A mistake is worse than a placeholder or a question.
 
