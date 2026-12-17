@@ -27,6 +27,8 @@ A plain-language guide for new users. Commands are typed as `/bartlebot:<name>` 
 - Draft requests for production, interrogatories, or requests for admission — `/bartlebot:discovery-draft`.
 - Analyze discovery served on us, calendar the response date, chart each request with suggested objections, then draft responses — `/bartlebot:discovery-respond`.
 - Write a meet-and-confer letter about the other side's deficient responses, following the court's conferral rule — `/bartlebot:discovery-meet-and-confer-letter`.
+- Review a set of documents and build a coding log with proposed chronology rows: a second pass over documents exported from a review platform, or the whole review of a small set from a folder, including email files, with no platform — the production-review skill.
+- Prepare a client's documents for production in a small matter with no review platform (the attorney's decisions, redactions, a check against producing privileged material by mistake, Bates numbers, and a privilege log) — the document-production skill.
 - Prepare a deposition outline for a named witness — `/bartlebot:draft-deposition-outline`.
 
 **Hearings, filings, and trial**
@@ -65,7 +67,7 @@ Everything lives in the **BartleBot folder**. Each case has a folder named `Plai
 `/bartlebot:draft-brief` never produces a whole brief in one pass. It works in four phases:
 1. **Prepare:** identify the brief type and local-rule limits, read the case file, the firm's brief exemplars, and the key authorities, and ask for any opinions it doesn't have.
 2. **Outline for approval:** the theme, the equities framing, and the argument structure. Nothing is drafted until the attorney approves the outline.
-3. **Draft section by section:** each section is checked by two critics, one for the firm's writing conventions and one cold reader. The attorney approves each section before the next.
+3. **Draft section by section:** each section is checked by two critics, one for the firm's writing conventions and one reading as the judge or clerk who will decide the motion. The attorney approves each section before the next.
 4. **Assemble and check:** quality-control the complete brief, then cite-check and proofread.
 
 It is slow on purpose: the attorney's judgment shapes the brief at every turn, and a mistake costs far more than a pause.

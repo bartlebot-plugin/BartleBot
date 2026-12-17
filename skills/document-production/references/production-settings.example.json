@@ -1,0 +1,17 @@
+{
+  "name": "Jones v. Capital Auto: plaintiff's first production",
+  "review": "~/mnt/BartleBot/Jones-v-Capital-Auto/work-product/_review/client-documents/review.json",
+  "work_dir": "~/mnt/BartleBot/Jones-v-Capital-Auto/discovery/productions/2030-02-15_Plaintiff-Production-01/_work",
+  "rulings_file": "~/mnt/BartleBot/Jones-v-Capital-Auto/work-product/production-rulings.md",
+  "attorneys": ["Pat Lawyer"],
+  "counsel_terms": ["Lee Lawyer", "lawfirm.example"],
+  "privilege_terms": ["attorney-client", "work product"],
+  "privilege_types": ["Attorney-client", "Work product", "Other"],
+  "excused_categories": ["Post-complaint communications with litigation counsel"],
+  "designations": ["CONFIDENTIAL", "HIGHLY CONFIDENTIAL"],
+  "bates_prefix": "JONES",
+  "bates_digits": 6,
+  "bates_start": 1,
+  "volume": "JONES001",
+  "load_files": false
+}

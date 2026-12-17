@@ -1125,8 +1125,14 @@ def _is_lined_reference(doc, reference_path):
         return True
     try:
         for section in doc.sections:
-            for hdr in (section.header, section.first_page_header):
-                xml = hdr._element.xml
+            # Read only the headers the document already has. Going through
+            # section.header would make python-docx create an empty header
+            # part on a document that has none.
+            for ref in section._sectPr.findall(qn('w:headerReference')):
+                part = doc.part.related_parts.get(ref.get(qn('r:id')))
+                if part is None:
+                    continue
+                xml = part.element.xml
                 if re.search(r'>\s*27\s*<', xml) and re.search(r'>\s*28\s*<', xml):
                     return True
     except Exception:

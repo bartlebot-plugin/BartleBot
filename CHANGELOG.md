@@ -2,6 +2,12 @@
 
 Entries name no firm, person, client, or case. The maintaining firm keeps the detailed build history separately.
 
+## v2.20.0 — 2026-12-17
+
+- **New: production-review and document-production.** Two skills for document work. *production-review* reviews a set of documents and builds a coding log with proposed chronology rows; its folder mode handles a small set with no review platform, including PST, MSG, and EML email, scans, and screenshots. Its platform mode is a preview: the Lexbe profile is not final. *document-production* prepares a client's documents for production in a small matter: the attorney decides each document in a spreadsheet, and the skill redacts, runs ten checks against producing privileged material by mistake, stamps Bates numbers, and writes the production folder and a privilege log. It includes a form ESI protocol for small matters. Neither skill sends anything; the attorney delivers the production. Both are listed in the help skill and Getting Started.
+- **Brief drafting: the cold reader is the judge deciding the motion.** The Cold-Reader Critic now reads each section, and the assembled brief, as the judge or law clerk who must decide the motion: someone who wants to get the law right, does not want to be reversed on appeal, and wants the party with the most just case to prevail. It has read the earlier papers on the motion (for a response, the motion; for a reply, the motion and the response) and nothing else. Besides the places where the writing was unclear, it reports what cost the brief credibility or did not persuade, with a suggestion to revise or cut, and the most persuasive points, with a suggestion where to emphasize them, including in the headings and the introduction. A change to a heading the attorney approved in the outline is proposed to the attorney, not made silently. The cold-reader sub-agents run on the strongest model the session offers.
+- **Converter: no empty headers.** Under `--court-spacing double` or `template`, a paper converted on a template with no header no longer gains two empty header parts. Nothing visible changes.
+
 ## v2.19.0 — 2026-12-11
 
 - **`--court-spacing template`: line-numbered paper stays on the grid.** On line-numbered pleading paper the converter now sets `template` aside, keeps the text at exactly 24 pt so each line sits beside its number, and says so. The output is the same as under `exact`. Firms on `exact` (the default) or `double` see no change.

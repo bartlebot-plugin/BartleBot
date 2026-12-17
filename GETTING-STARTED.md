@@ -437,6 +437,13 @@ invoke them by name. The major ones:
 - **motion-brief / response-brief / reply-brief** — the drafting engines behind
   `/bartlebot:draft-brief`.
 - **deposition-outline** — examination outlines for adverse and third-party witnesses.
+- **production-review** — reviews a set of documents and builds a coding log; folder mode
+  reviews a small set, including PST, MSG, and EML email, with no review platform. The
+  platform mode's Lexbe profile is not final.
+- **document-production** — prepares a client's documents for production in a small matter:
+  the attorney's decision sheet, redaction, a gate against producing privileged material by
+  mistake, Bates stamps, a metadata file, and a privilege log. Starts from a folder-mode
+  review. Includes a form ESI protocol for small matters.
 - **draft-memo** — package research or evaluation into a firm-styled internal memo.
 - **convert-to-word** — convert markdown into a properly styled Word document using
   the firm's legal styles (this replaces the old paste-and-format macro).

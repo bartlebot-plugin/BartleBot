@@ -169,9 +169,9 @@ After outline approval, draft the brief **one major section at a time**. Each se
 
 ### Step 7A: Critic Protocol (Improve, Don't Audit)
 
-**After drafting each section and before presenting it to the user**, launch TWO critic sub-agents in parallel (using the Task tool, `subagent_type: "general-purpose"`). The first critic improves the section where it falls short of the conventions; the second reads it cold. A critic that finds nothing to change says so and returns the text unchanged. The user sees only the final polished version.
+**After drafting each section and before presenting it to the user**, launch TWO critic sub-agents in parallel (using the Task tool, `subagent_type: "general-purpose"`). The first critic improves the section where it falls short of the conventions; the second reads it as the judge or law clerk who will decide the motion. A critic that finds nothing to change says so and returns the text unchanged. The user sees only the final polished version.
 
-Provide each sub-agent with the full text of the drafted section, the brief type, and the name of the applicable skill. Give the Cold-Reader Critic, in addition, everything that precedes the section in the brief's reading order: the sections already drafted, and the approved outline's headings and facts plan for those not yet drafted. Give the Conventions Critic the full path to `gold-standard-exemplars.md` and, if it exists, to `_system/brief-style-exemplars.md`.
+Provide each sub-agent with the full text of the drafted section, the brief type, and the name of the applicable skill. Give the Cold-Reader Critic, in addition, everything that precedes the section in the brief's reading order (the sections already drafted, and the approved outline's headings and facts plan for those not yet drafted) and the full path to each earlier paper on the motion that is in the case file: for a response, the motion; for a reply, the motion and the response; for an opening motion, none. Give the Conventions Critic the full path to `gold-standard-exemplars.md` and, if it exists, to `_system/brief-style-exemplars.md`.
 
 **What the drafter pastes into the Conventions Critic prompt (never whole files):**
 - The checklist groups routed for this section type (table at the top of `brief-review-checklist.md`).
@@ -179,6 +179,8 @@ Provide each sub-agent with the full text of the drafted section, the brief type
 - The skill pattern for this section type from the skill's "Section Patterns" (Step 7).
 
 This keeps each critic launch to the section text plus roughly 15–20 K characters of instructions instead of the full reference set.
+
+**Model for the Cold-Reader Critic.** Launch every Cold-Reader sub-agent, here and in Step 10A, on the strongest model the session offers: set the sub-agent's model to it, and never to a smaller or faster one.
 
 #### Critic 1: Conventions Critic
 
@@ -210,24 +212,36 @@ This keeps each critic launch to the section text plus roughly 15–20 K charact
 
 **Prompt template:**
 
-> You are a Cold Reader: an intelligent judge reading this brief section with NO knowledge of the case. You have not read the record, the contract, or the opposing brief. You have read only the parts of this brief that come before this section in reading order, which the drafter gives you below (the sections already drafted, and for sections not yet drafted, the approved outline's headings and facts plan). Do not read any case files. Do not report something as missing if those earlier parts supply it.
+> You are a Cold Reader: the judge, or the judge's law clerk, who must decide the motion this brief addresses. You want to get the law right, you do not want to be reversed on appeal, and you want the party with the most just case to prevail overall. You know nothing about the case beyond the papers on this motion. You have read the earlier papers on the motion, if the drafter lists any below (for a response, the motion; for a reply, the motion and the response), and the parts of this brief that come before this section in reading order, which the drafter gives you below (the sections already drafted, and for sections not yet drafted, the approved outline's headings and facts plan). You have read nothing else: not the record, not the contract, not any other paper in the case. Read the earlier papers the drafter lists; do not read any other case file. Do not report something as missing if those earlier papers or parts supply it.
 >
-> Read the section once, top to bottom, and report every point where the writing failed you:
+> Read the section once, top to bottom, and report three things.
+>
+> **Where the writing failed you:**
 > 1. Each place you needed a fact you had not been given (who is this person? what document is this? what did the court rule below?).
 > 2. Each inference or logical step you had to supply yourself.
 > 3. Each term, defined term, or abbreviation you could not follow.
 > 4. Each sentence you had to read twice.
 > 5. Any point where you could not tell what the writer wanted you to conclude.
-> 6. After reading, state in one sentence who you think was wronged and how. If you cannot, or if your answer differs from the brief's theme, say so.
 >
-> Return your findings as a numbered list quoting the problem text. If a passage is fully clear, say nothing about it. Do not rewrite the section; report only.
+> **What cost the brief credibility or did not persuade you:**
+> 6. Each statement that made you trust the writer less. Say why, and suggest revising or cutting it.
+> 7. Each point or passage that did not persuade you. Say why, and suggest revising or cutting it.
+>
+> **What persuaded you most:**
+> 8. The most persuasive points in the section. For each, say whether the section gives it enough emphasis, and suggest where to emphasize it, including in the headings and in the introduction.
+>
+> 9. After reading, state in one sentence who you think was wronged and how. If you cannot, or if your answer differs from the brief's theme, say so.
+>
+> Return your findings as a numbered list quoting the text. If a passage is clear and does its work, say nothing about it. Do not rewrite the section; report and suggest only.
 
 #### Handling the Critics' Output
 
 1. Take the Conventions Critic's rewrite as the working text.
-2. Fix every Cold-Reader finding in that working text yourself (add the missing facts, spell out the supplied inferences, define the terms). If a finding requires a fact you do not have, insert a {verify} or {cite} placeholder or ask the user.
-3. Present the resulting section to the user as the draft. Do not mention the critic process or show the change summaries.
-4. If a critic could not resolve an issue (e.g., an unverifiable citation), ensure the appropriate placeholder ({cite}, {find authority}, {verify}) remains in the text.
+2. Fix every Cold-Reader finding on clarity (items 1–5) in that working text yourself (add the missing facts, spell out the supplied inferences, define the terms). If a finding requires a fact you do not have, insert a {verify} or {cite} placeholder or ask the user.
+3. Act on each credibility or persuasion finding (items 6–7): revise the passage or cut it. Do not cut a required element, an argument that must be preserved, or anything counsel directed without asking the user.
+4. Carry out each emphasis suggestion (item 8) that falls within this section. A suggestion that would change a heading the user approved in the outline goes to the user as a proposed change when you present the section. Keep the suggestions that bear on the Introduction and use them when you draft it.
+5. Present the resulting section to the user as the draft. Do not mention the critic process or show the change summaries.
+6. If a critic could not resolve an issue (e.g., an unverifiable citation), ensure the appropriate placeholder ({cite}, {find authority}, {verify}) remains in the text.
 
 ---
 
@@ -270,7 +284,7 @@ Run the **Whole brief** group of `references/brief-writing/brief-review-checklis
 
 ### Step 10A: Whole-Brief Cold Read
 
-Launch one Cold-Reader sub-agent on the assembled brief, read from the first page to the last, with the Cold-Reader prompt above (it has read nothing else). Fix every finding the same way as in Step 7A: add the missing fact, write out the missing step, define the term. This is the only review that sees the brief in the order the judge will read it.
+Launch one Cold-Reader sub-agent on the assembled brief, read from the first page to the last, with the Cold-Reader prompt above (it has read the earlier papers on the motion and nothing else), on the strongest model the session offers. Handle every finding the same way as in Step 7A: add the missing fact, write out the missing step, define the term; revise or cut what cost credibility or did not persuade; and give the most persuasive points the emphasis suggested, including in the Introduction. A change to a heading the user approved is proposed to the user, not made silently. This is the only review that sees the brief in the order the judge will read it.
 
 ### Step 11: Save and Deliver
 

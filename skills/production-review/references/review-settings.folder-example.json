@@ -1,0 +1,31 @@
+{
+  "name": "Jones v. Capital Auto: review of the dealer's production",
+  "mode": "folder",
+  "case_folder": "~/mnt/BartleBot/Jones-v-Capital-Auto",
+  "work_dir": "~/mnt/BartleBot/Jones-v-Capital-Auto/work-product/_review/dealer-production",
+  "source_folder": "~/mnt/BartleBot/Jones-v-Capital-Auto/discovery/2030-02-01_Dealer-Production",
+  "data_file": "~/mnt/BartleBot/Jones-v-Capital-Auto/work-product/2030-02-10_Dealer-Production-Log_data.json",
+  "workbook": "~/mnt/BartleBot/Jones-v-Capital-Auto/work-product/2030-02-10_Dealer-Production-Log.xlsx",
+  "control_prefix": "DOC-",
+  "control_digits": 6,
+  "bates": [
+    {"prefix": "CAP", "sep": "", "digits": 6}
+  ],
+  "codes": {"yes": "Relevant", "no": "Not relevant"},
+  "code_label": "Relevance",
+  "flags": ["Hot", "Possibly privileged"],
+  "stop_flag": "Possibly privileged",
+  "issue_tags": ["odometer", "financing", "prior-damage", "notice"],
+  "witness_tags": ["Sales manager", "Finance manager", "Plaintiff"],
+  "witness_label": "Exhibit for witness",
+  "title_cap": 80,
+  "ocr_min_chars": 40,
+  "ocr_language": "eng",
+  "time_zone": "America/Chicago",
+  "counsel_addresses": ["lawfirm.example", "pat.lawyer@otherfirm.example"],
+  "counsel_aside_copies": true,
+  "counsel_release": "none",
+  "keywords": {"odometer": "odometer|mileage|miles", "damage": "frame|flood|salvage|wreck|accident"},
+  "boilerplate": [],
+  "about": []
+}

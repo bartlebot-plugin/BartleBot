@@ -1,0 +1,24 @@
+{
+  "name": "Smith v. Acme: hot-document review",
+  "case_folder": "~/mnt/BartleBot/Smith-v-Acme",
+  "work_dir": "~/mnt/BartleBot/Smith-v-Acme/work-product/_review/hot-docs",
+  "briefcase": "~/mnt/BartleBot Inbox/Acme Hot Docs with IDs.zip",
+  "clean_briefcase": "~/mnt/BartleBot Inbox/Acme Hot Docs.zip",
+  "export_log": "~/mnt/BartleBot Inbox/export_log.zip",
+  "data_file": "~/mnt/BartleBot/Smith-v-Acme/work-product/2030-01-15_Hot-Docs-Log_data.json",
+  "workbook": "~/mnt/BartleBot/Smith-v-Acme/work-product/2030-01-15_Hot-Docs-Log.xlsx",
+  "key_documents_folder": "key-documents/Hot-Docs_2030-01-15",
+  "bates": [
+    {"prefix": "ACME", "sep": "", "digits": 6},
+    {"prefix": "VEND", "sep": " ", "digits": 7}
+  ],
+  "platform_bates_footer": "",
+  "doc_link": "",
+  "export_columns": {"id": "Doc Id", "title": "Title", "ext": "Extension", "date": "Master Date"},
+  "codes": {"yes": "Hot", "no": "Not"},
+  "code_label": "Hot Doc",
+  "title_cap": 80,
+  "keywords": {"contract": "agreement|contract|statement of work", "notice": "notice|warn|complain"},
+  "boilerplate": ["this e-?mail, including attachments.{0,300}?immediately\\."],
+  "about": []
+}
