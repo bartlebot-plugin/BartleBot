@@ -2,6 +2,15 @@
 
 Entries name no firm, person, client, or case. The maintaining firm keeps the detailed build history separately.
 
+## v2.21.0 — 2026-12-17
+
+- **Document review: return the coding to the review platform.** A new script, `upload.py`, builds the file that carries the log's coding back to the platform. `check` reports, column by column, what an upload would change, keep, and clear, and writes nothing; `build` writes the file and saves the export as the restore point; `build --only` writes a test file of a few named documents. Everything about the platform lives in a new `upload` block of the review's settings; the example settings hold Lexbe's values.
+- **The Lexbe profile is filled in** from the platform's own answers and a test import. The review's date goes to Doc Date (Master Date is read-only). A blank cell clears a field, so every cell is filled: a value the review does not change is repeated from a fresh export, and a follow-up is added after an existing Attorney Comment. Times are written in one zone and display exactly as entered; a date with no time is entered at 00:00:00; a date the export shows at midnight Central is written back at 00:00:00 (`date_only_zone`). Tags go in text fields as lists separated by semicolons. The limits are 150 characters for a title, 1,024 for a custom text field, and 2,000 for Attorney Comments; a value over its limit stops the build, and nothing is shortened by script.
+- **Existing checkboxes can be carried into the tags.** A tags column may name the platform's issue or witness checkboxes and the tag each becomes (`merge`), so that one field finds every tagged document. The checkboxes themselves are left as they are.
+- **Undated documents keep the platform's date** by default; the settings can clear it instead, and each date that would be cleared is listed first.
+- **New section in the skill, "Returning the coding to the platform,"** sets the order: settle the fields, the time zone, and the undated rule with the attorney; take a fresh export; run the check and read it to the attorney; build; import a few rows first. The skill sends nothing; the attorney imports the file.
+- Smaller changes: a log entry may carry a time of day (`mtime`); the rulings template records the upload's time zone and the undated rule; the tag rule warns against a tag that sits inside another tag. Getting Started no longer calls platform mode a preview.
+
 ## v2.20.1 — 2026-12-17
 
 - **Renamed: production-review is now document-review.** The skill reviews more than productions received from another party: it also takes a second pass over documents a firm already hosts on a platform, and reviews documents a client collected. The skill's folder, name, and heading changed, and "document review" was added to the phrases that start it. The document-production skill, the help skill, and Getting Started use the new name. The optional environment variable for the email packages is now `DOCUMENT_REVIEW_LIBS`; the older `PRODUCTION_REVIEW_LIBS` still works. Nothing else in either skill changed, and a review or production already under way is not affected: its settings files do not name the skill.

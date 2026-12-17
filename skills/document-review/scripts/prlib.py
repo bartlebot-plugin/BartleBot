@@ -66,6 +66,7 @@ DEFAULTS = {
     'clean_copies': 'key-documents',
     'doc_link': '',
     'about': [],
+    'upload': {},            # platform mode: how the log's coding goes back to the platform (upload.py)
 }
 ILLEGAL = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f]')
 

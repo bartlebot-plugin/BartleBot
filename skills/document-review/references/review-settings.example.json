@@ -18,6 +18,31 @@
   "codes": {"yes": "Hot", "no": "Not"},
   "code_label": "Hot Doc",
   "title_cap": 80,
+  "time_zone": "America/Chicago",
+  "upload": {
+    "file": "~/mnt/BartleBot/Smith-v-Acme/work-product/2030-01-20_Acme-Hot-Docs.multidocupdate.xlsx",
+    "export": "~/mnt/BartleBot Inbox/export_all-fields_2030-01-20.zip",
+    "name_must_end": ".multidocupdate.xlsx",
+    "blank_clears": true,
+    "time_zone": "UTC",
+    "platform_time_zone": "UTC",
+    "date_format": "mm/dd/yyyy hh:mm:ss",
+    "date_only_zone": "America/Chicago",
+    "undated": "keep",
+    "comment_label": "Hot-document review, 01/2030",
+    "read_only": ["Master Date", "Pages", "Words", "Size", "Folder", "Date Uploaded", "IsEmailAttachment", "PlaceHolder", "IsDuplicate"],
+    "never_write": ["Notes"],
+    "columns": [
+      {"to": "Title", "from": "title", "limit": 150},
+      {"to": "Doc Date", "from": "date"},
+      {"to": "Hot Document", "from": "code", "yes": "Yes", "no": "No"},
+      {"to": "Attorney Comments", "from": "follow", "mode": "append", "limit": 2000},
+      {"to": "Issue Tags", "from": "issues", "mode": "tags", "limit": 1024},
+      {"to": "Witness Tags", "from": "wit", "mode": "tags", "limit": 1024},
+      {"to": "Hot Doc Basis", "from": "basis", "limit": 1024},
+      {"to": "Review Notes", "from": "notes", "limit": 1024}
+    ]
+  },
   "keywords": {"contract": "agreement|contract|statement of work", "notice": "notice|warn|complain"},
   "boilerplate": ["this e-?mail, including attachments.{0,300}?immediately\\."],
   "about": []

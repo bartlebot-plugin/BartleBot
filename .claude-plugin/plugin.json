@@ -1,6 +1,6 @@
 {
   "name": "bartlebot",
-  "version": "2.20.1",
+  "version": "2.21.0",
   "description": "For the work you would prefer not to do. Litigation toolkit for attorneys and paralegals, solo or as a team sharing one case folder. Drafts briefs under an outline-approve-draft protocol, summarizes authorities, prepares depositions and hearing notebooks, drafts and answers discovery, writes client updates, status briefings, and a daily brief, builds Word tables of authorities, processes incoming documents, and keeps a live Case Dashboard. Team mode routes changes through case managers.",
   "author": {
     "name": "Amy E. Tabor"

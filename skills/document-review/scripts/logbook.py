@@ -32,8 +32,11 @@ A batch file:
     "issues": "a; b", "wit": "x; y", "notes": "...", "type": "Email",
     "author": "...", "rec": "...", "quote": "verbatim words", "qpage": 2,
     "mdate": "2021-03-04", "mdbasis": "Date on the document",
+    "mtime": "14:05",
     "chron": "...", "exh": "...", "dup": "...", "follow": "..."}]}
-An entry with "dupof": "<the kept copy>" is coded no, with a basis that
+"mtime" is optional: the time of day, in the settings' time zone, for a
+document whose time matters to the order of a day's documents (upload.py
+writes it to the platform). An entry with "dupof": "<the kept copy>" is coded no, with a basis that
 begins "Duplicate" and names the kept copy.
 
 Flags and tags. When the settings list "flags" (for example Hot and Possibly
@@ -213,7 +216,7 @@ def add(rv, path, replace):
             if mf.get(key) and not e.get(key):
                 e[key] = mf[key]
         row = {'docid': f['docid'], 'link': rv.cfg['doc_link'].replace('{id}', f['docid']) if rv.cfg['doc_link'] else '',
-               'title': prlib.ILLEGAL.sub('', e['title']), 'mdate': e.get('mdate') or '', 'mdate0': m0, 'mdbasis': e.get('mdbasis', ''),
+               'title': prlib.ILLEGAL.sub('', e['title']), 'mdate': e.get('mdate') or '', 'mtime': e.get('mtime', ''), 'mdate0': m0, 'mdbasis': e.get('mdbasis', ''),
                'hot': e['hot'], 'flags': '; '.join(tags(e.get('flags'))), 'issues': e.get('issues', ''), 'wit': e.get('wit', ''), 'notes': prlib.ILLEGAL.sub('', e.get('notes', '')),
                'basis': prlib.ILLEGAL.sub('', e['basis']), 'bates': bates_range(rv, f), 'pp': f.get('pages', ''), 'typ': e.get('type', ''),
                'author': e.get('author', ''), 'rec': e.get('rec', ''), 'read': e['read'], 'quote': prlib.ILLEGAL.sub('', e.get('quote', '')),

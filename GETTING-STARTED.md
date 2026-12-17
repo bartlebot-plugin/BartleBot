@@ -438,8 +438,9 @@ invoke them by name. The major ones:
   `/bartlebot:draft-brief`.
 - **deposition-outline** — examination outlines for adverse and third-party witnesses.
 - **document-review** — reviews a set of documents and builds a coding log; folder mode
-  reviews a small set, including PST, MSG, and EML email, with no review platform. The
-  platform mode's Lexbe profile is not final.
+  reviews a small set, including PST, MSG, and EML email, with no review platform. Platform
+  mode takes a second pass over documents exported from a review platform and builds the
+  file that returns the coding to it (Lexbe's multidoc update, by default).
 - **document-production** — prepares a client's documents for production in a small matter:
   the attorney's decision sheet, redaction, a gate against producing privileged material by
   mistake, Bates stamps, a metadata file, and a privilege log. Starts from a folder-mode

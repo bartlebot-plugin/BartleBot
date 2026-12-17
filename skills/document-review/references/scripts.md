@@ -1,6 +1,6 @@
 # Document-review scripts
 
-Thirteen scripts in `scripts/`. None of them names a firm, a case, or a review platform; everything specific comes from one settings file per review (`review.json`; see `review-settings.example.json`). Run each as:
+Fourteen scripts in `scripts/`. None of them names a firm, a case, or a review platform; everything specific comes from one settings file per review (`review.json`; see `review-settings.example.json`). Run each as:
 
     python3 -I -B <script>.py <review.json> [arguments]
 
@@ -30,6 +30,7 @@ Order of work in folder mode: `inventory.py` (which runs `messages.py` and then 
 | `pages.py` | `pull` pages into one PDF; contact `sheet`; high-resolution `crop`; save `clean` copies under the Bates number | Whenever the image must be read |
 | `chron.py` | Approved chronology changes: dry run by default, backup on `--apply`, a row must match exactly once | After the attorney approves rows |
 | `titles.py` | `check` the title cap; shorten by `rules`; `apply` hand-written titles with a verbatim-quote check | Before the log goes back to the platform |
+| `upload.py` | Platform mode. `check` reports what an upload would change, keep, and clear in each column; `build` writes the platform's upload file from the log and a fresh export, and saves the export as the restore point; `build --only` writes a test file of a few named rows | Last, after the attorney has reviewed the log |
 
 ## Flags, tags, and the stop flag
 
@@ -56,7 +57,19 @@ Order of work in folder mode: `inventory.py` (which runs `messages.py` and then 
 - They do not read images the way a person does. OCR text is searchable but error-prone, and it loses who said what in a screenshot of messages. A date, figure, signature, or quotation that matters is confirmed from the page image.
 - They do not open office files (Word, Excel) or `.mbox` mailboxes. In folder mode those files are numbered and listed as unread so that none is overlooked.
 - `pages.py` and `natives.py` have not been adapted to folder mode: `pages.py` pulls PDF pages but not image files, and `natives.py` expects a platform's native-file folder.
-- They do not build the platform's upload file. That belongs to the platform profile.
+- They do not send anything to a platform. `upload.py` writes a file; the attorney imports it.
+
+## The upload file
+
+`upload.py` reads the settings' `upload` block; the script's own header lists every key. The example settings file holds Lexbe's values.
+
+- **A fresh export is required.** It supplies the exact column titles and each document's present values. The script stops if the export lacks the document ID column or any column the upload would write, or if a log row is not in it. Documents in the export that are not in the log are left out and counted.
+- **Every cell is filled** when `blank_clears` is true. A text value the log leaves blank repeats the platform's value. A follow-up is added after an existing comment, in brackets with `comment_label`; a follow-up already in the comment is not added twice.
+- **Dates.** The log's date is a day in the settings' `time_zone`, with an optional time (`mtime`). Where the platform's date is the same day, or the same minute, the platform's value is kept, seconds and all. Where the review set another day, that day is written at 00:00:00. Times are converted from the platform's zone (`platform_time_zone`, or the one named for a production in its `bates` entry) to the upload's `time_zone`. A date with no time is never shifted. When `date_only_zone` is set, a value the export shows at midnight in that zone is treated as a date with no time: it is compared by its day there and, if kept, written back at 00:00:00. The report counts these, and lists any other date of the platform's that falls exactly on the hour. An undated row keeps the platform's date unless `undated` is `clear`; each date that would be cleared is listed.
+- **Existing checkboxes.** A tags column may name the platform's checkbox columns to carry over (`merge`: checkbox title to tag, or to several tags separated by semicolons; an empty value for a checkbox deliberately left out). A checked box adds its tag to the document's list unless the list already has it. The log is not changed: it keeps the review's own tags, and the upload file holds both. The export must show every checkbox named.
+- **Refusals.** A column on the `read_only` or `never_write` list; a file name without the required ending; an upload file that already exists; any value over its `limit`.
+- **Warnings.** A tag that sits inside another tag; rows not coded yes or no, which keep the platform's value.
+- **Text.** Braces become parentheses. Every text cell is written as text, so a value that begins with an equals sign cannot become a formula. The document ID column is text.
 
 ## Tested (12/16/2026)
 
@@ -79,3 +92,11 @@ Run against the 1,100-document pilot set and compared with the pilot's own worki
 - Not tested: extraction of attachments from `.msg` and `.pst` messages that pass the counsel screen (the test set had almost none; the same code path ran on `.eml` files); attached messages inside a `.pst`; password-protected `.zip` files; `.ost` files; calendar entries and contacts; a mailbox of more than 98 messages.
 - Release of attachments (12/16/2026): on the fictional set, the attachment of the set-aside message was released with its number unchanged and a privilege caution on its row, while the covering message's subject and text still appeared nowhere in the working folder. On the client-collected set, 68 attachments were released and 109 messages stayed aside; because the setting was changed after numbering, four documents inside a newly opened zip file took numbers at the end and one number was retired, which is why the setting belongs before numbering.
 - Attorney-only copies (12/16/2026): on the fictional production test set, the set-aside message was written as a PDF under `aside/` with an "ATTORNEY ONLY" heading; its words were found nowhere else in the working folder, and the index held no text for it.
+
+## Upload file tested (12/17/2026)
+
+- A fictional eight-document log and export: a date kept with the platform's time; a time in the log converted to UTC; a production stored in another zone converted; a changed date; an added date; an undated row kept, and cleared and listed under `undated: clear`; a test file of three named rows written with `--only`; checked boxes merged into the tag list, one mapped to two tags, one already present and not repeated, one deliberately not carried; a follow-up added after an existing comment and not added twice; a tag inside another tag reported; braces turned into parentheses; a value beginning with an equals sign written as text; a blank text value repeating the platform's value. The built workbook was read back: dates are date cells shown as `mm/dd/yyyy hh:mm:ss`, everything else is text.
+- Refusals tried: a column missing from the export; a read-only column; a never-write column; a wrong file ending; a log row absent from the export; a value over its limit; a second build over an existing file; a folder-mode review.
+- A 1,100-document log run through `check` against its platform export, with stand-in columns added to a copy of the export because the real export predated the new fields: the run finished, nothing was over a limit, and one tag inside another was reported.
+- `date_only_zone` (12/17/2026): an export value at midnight Central, shown in UTC as 05:00:00, was kept as the same day at 00:00:00; the same value against a log date one day earlier was changed, not kept; a value at 06:00:00 in summer, which is not midnight Central, was left as a time and listed as on the hour.
+- Lexbe's support desk reviewed a six-row test file built by this script (12/17/2026) and confirmed the column titles, the date cells, and the limits. The file was then imported: Lexbe reported all six documents updated, and each one was opened in Lexbe's viewer and read back. Every text field matched the file character for character, the checkbox took Yes and No, the old checkboxes were untouched, and each date displayed exactly as entered (a date with no time as 12:00:00 AM). Not tested: an import of a full-size file; any other platform; a platform whose blank cells leave a value in place (`blank_clears: false`); checkbox values other than Yes and No.

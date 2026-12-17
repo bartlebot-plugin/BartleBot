@@ -26,9 +26,9 @@ This skill reviews documents for the firm's own use. Deciding what to produce to
 
 ## Settings and scripts
 
-Each review has one settings file, `review.json`, kept in the review's working folder. It names the mode, the source, the working folder, the log's data file, the Bates prefixes, the codes, flags, and tag lists, the time zone, and the counsel list. Copy `references/review-settings.example.json` (platform mode) or `references/review-settings.folder-example.json` (folder mode) and fill it in with the attorney.
+Each review has one settings file, `review.json`, kept in the review's working folder. It names the mode, the source, the working folder, the log's data file, the Bates prefixes, the codes, flags, and tag lists, the time zone, the counsel list, and, in platform mode, the `upload` block that says how coding goes back to the platform. Copy `references/review-settings.example.json` (platform mode) or `references/review-settings.folder-example.json` (folder mode) and fill it in with the attorney.
 
-The scripts in `scripts/` do the mechanical work: indexing, numbering, OCR, opening email, families, duplicate threads, searching, the quote check, the workbook. `references/scripts.md` lists each script, when to run it, what it needs installed, and what it has and has not been tested on. Read it before the first run. Run every script as `python3 -I -B <script>.py <review.json>`. The scripts decide nothing; they say what to read and what to explain.
+The scripts in `scripts/` do the mechanical work: indexing, numbering, OCR, opening email, families, duplicate threads, searching, the quote check, the workbook, and the platform's upload file. `references/scripts.md` lists each script, when to run it, what it needs installed, and what it has and has not been tested on. Read it before the first run. Run every script as `python3 -I -B <script>.py <review.json>`. The scripts decide nothing; they say what to read and what to explain.
 
 `review.platform` in `_system/firm-settings.md` names the platform profile for platform mode. The default is `lexbe`.
 
@@ -37,13 +37,18 @@ The scripts in `scripts/` do the mechanical work: indexing, numbering, OCR, open
 | Item | Lexbe |
 |---|---|
 | Document set | One downloaded briefcase (zip) with the Doc Id stamped on each page, so that every PDF can be matched to its row in the export log. It holds `PDF/`, `ORIGINALS/` (native files), and `ANNOTATED/` folders. A second briefcase without the stamps is optional; its only use is saving clean copies of charted documents to `key-documents/`, and those few can be downloaded one at a time instead. |
-| Export log | The Excel log exported from the same document set. Before the review starts, show every coding, note, and comment field in the Browse view (Layouts > Select Fields) and export the log with all of them, so that existing coding and prior reviewers' notes are known before anything is proposed. |
+| Export log | The Excel log exported from the same document set. Before the review starts, show every coding, note, and comment field in the Browse view (Layouts > Select Fields) and export the log with all of them, so that existing coding and prior reviewers' notes are known before anything is proposed. Export again, with Doc Id and every field the upload will write showing (Doc Date among them), immediately before the upload file is built: that export supplies each document's present values, and it is the only restore point. |
 | Key | Doc Id. Every log row carries it unchanged. |
-| Coding fields returned | Title, the date, the Hot checkbox, issue and witness tags, the basis, review notes, and follow-ups. Never write to a field that holds prior reviewers' entries without the attorney's word; add to an existing comment, do not replace it. |
-| Return path | The attorney emails the upload file to the platform's support desk for a batch metadata update. |
-| Upload file | A separate workbook built from the log, named so it ends in `.multidocupdate.xlsx`. XLSX only. Column A is `Doc Id`, as plain text with no hyperlinks. Row 1 carries the exact column titles of a Lexbe export. Include only the columns being updated; leave out read-only columns (Pages, Words, Size, Folder, Date Uploaded, IsEmailAttachment, PlaceHolder, IsDuplicate). Values only, no formulas. Checkbox fields take `Yes` or `No`. Dates in a form Lexbe accepts, such as `06/13/2013`. Keep the original export as a backup, and ask for a test of a few rows before the full update. Source: Lexbe's technical note "Coding in Excel and Upload Metadata." |
+| Coding fields returned | Title; the date, written to **Doc Date** (Master Date is read-only: the platform sets it from the email's sent date or the file's dates, and an upload cannot change it); the Hot Document checkbox; issue tags, witness tags, the basis, and review notes, each in a custom text field the platform's support desk creates on request (for example Issue Tags, Witness Tags, Hot Doc Basis, Review Notes); and follow-ups, added after any existing Attorney Comments. Never write to a field that holds prior reviewers' entries without the attorney's word, and never to Notes, whose entries carry an author and a time. Fields that are not in the file are not touched. |
+| Return path | The attorney imports the upload file with the platform's multidoc update. The support desk will look over a file first if asked. An import cannot be undone; the only way back is to upload the earlier values again from the export. |
+| Upload file | A separate workbook built from the log by `upload.py`, named so it ends in `.multidocupdate.xlsx`. XLSX only. Column A is `Doc Id`, as plain text with no hyperlinks. Row 1 carries the exact column titles of a Lexbe export. Include only the columns being updated; leave out read-only columns (Master Date, Pages, Words, Size, Folder, Date Uploaded, IsEmailAttachment, PlaceHolder, IsDuplicate). Values only, no formulas. Checkbox fields take `Yes` or `No`. |
+| Blank cells | **A blank cell clears the field.** Every row of every column in the file is therefore filled: a value the review does not change is repeated from the fresh export. The upload replaces Attorney Comments, so an existing comment is repeated with the new text after it. |
+| Dates and times | Doc Date as `MM/DD/YYYY hh:mm:ss` on a 24-hour clock (`01/15/2030 13:05:00`). An uploaded Doc Date displays exactly as entered; Lexbe does not convert it. A date with no time is entered as 00:00:00. Excel date cells load as long as the column's format shows seconds. Lexbe shows a produced email's time as the producing party's metadata gave it, often UTC. Write every uploaded time in one zone; the support desk recommends the zone of the produced metadata, so that Doc Date lines up with Master Date. In an export, a Doc Date that was entered without a time appears as midnight Central in UTC (05:00:00 or 06:00:00); `date_only_zone` in the settings makes `upload.py` write it back at 00:00:00, so it does not display as 5:00 AM. Most documents that came in by production load file have no Doc Date until an upload fills it. |
+| Tags | A list separated by semicolons in one text field (`Breach of Contract; Fraud`). Where the platform already holds issue or witness checkboxes, the upload can carry each checked box into the tag list (`merge` in the settings), so that one field finds every tagged document; the attorney approves the tag each checkbox becomes, and the checkboxes themselves are left as they are. To find a tag, filter the field with Contains. Spell each tag one way, and avoid a tag that sits inside another (a filter for "Smith" also returns "Smithson"). |
+| Limits | Title 150 characters; a custom text field 1,024; Attorney Comments 2,000, counting any existing comment that is repeated. Changing Title makes the platform reindex the documents, so search results lag for a short time. |
+| Sources | Lexbe's technical note "Coding in Excel and Upload Metadata," and its support desk's answers of December 2026. |
 
-*The Lexbe profile is not final. Which date field to write, the field type for tags, how a blank cell is treated, and the platform's time zone await the platform's answers and a test upload; ask the attorney before building an upload file.* A firm on another platform copies the profile, renames it, and changes these items. Most platforms accept coding back as an "overlay" file keyed on a document identifier; check how the platform treats a blank cell before writing any column that is not being changed.
+*The Lexbe profile follows the platform's own answers. A six-row test file built by this skill has been imported and read back field by field; a full-size upload had not been loaded when this was written. Always have the attorney import a few rows first and look at them on the platform before the rest.* A firm on another platform copies the profile, renames it, and changes these items in the settings' `upload` block. Most platforms accept coding back as an "overlay" file keyed on a document identifier; check how the platform treats a blank cell before writing any column that is not being changed.
 
 **Connector option.** If the platform's connector is enabled, use it to run the searches and build the document set the attorney will download, and to confirm the set's count. The connector does not replace the download: coding is done from the briefcase and the export log.
 
@@ -69,7 +74,7 @@ The scripts in `scripts/` do the mechanical work: indexing, numbering, OCR, open
 9. **Report and pause.** Bottom line first; the finds proposed for the chronology; numbered questions; what remains. Define a term of art the first time it appears.
 10. **Chart** (`chron.py`). After approval only. Back up the chronology, insert the rows, state the source and how it was verified ("confirmed against the page image," "text layer," "native file, read by script"), add an Update Log entry, and save a clean copy of the document to `key-documents/`.
 11. **Reconcile.** After every recode, re-run `families.py --check` and `logbook.py check`. Re-check every cross-reference that calls another copy the kept copy.
-12. **Close.** Final counts; a list of reading still owed; the log saved in place; inbox files filed or moved to `_processed`. In platform mode, shorten titles to the cap (`titles.py`) and build the upload file only after the attorney has reviewed the log.
+12. **Close.** Final counts; a list of reading still owed; the log saved in place; inbox files filed or moved to `_processed`. In platform mode, shorten titles to the cap (`titles.py`) and build the upload file only after the attorney has reviewed the log (see "Returning the coding to the platform").
 
 ## Folder mode
 
@@ -96,13 +101,13 @@ A review can turn up a privileged document: one the other side produced by mista
 - **Embedded chart data** (the small spreadsheets a slide deck stores behind its charts, which a platform extracts as separate documents) is Not by default: cite the deck. Check each one first. It is coded yes when it holds figures the slide does not show, when the slide's chart is illegible, or when an exact figure from it will be charted.
 - **One copy per thread.** Only fully executed agreements are coded yes on their own, unless the negotiation history of the agreement is at issue in the case; drafts are coded yes when attached to a yes email.
 - **Duplicates.** Code a duplicate no and begin its basis with "Duplicate," naming the kept copy. When a kept copy is later recoded, fix every row that points to it.
-- **Tags.** Issue tags come from the chronology's Tag Legend or the settings' list. A witness tag marks a document to use as an exhibit with that witness. Add a tag to the list before using it, so each is spelled one way.
+- **Tags.** Issue tags come from the chronology's Tag Legend or the settings' list. A witness tag marks a document to use as an exhibit with that witness. Add a tag to the list before using it, so each is spelled one way, and do not use a tag that sits inside another tag ("Smith" and "Smithson"): a platform filter for the shorter one returns both.
 - Cite the stamped Bates number, not a platform's footer number. Two rows can share a first Bates number (a deck and its embedded chart data); look rows up by document number.
 - Say exactly what was read. "Not read" is an acceptable entry; a guess is not. Never write that an attachment is "not in the record" before checking the next documents in order.
 
 ## Dates
 
-Every row needs a correct date, so that anyone can sort the documents in date order. Record how each date was fixed in the date-basis column. (Lexbe calls the field Master Date.)
+Every row needs a correct date, so that anyone can sort the documents in date order. Record how each date was fixed in the date-basis column. (In Lexbe the review's date goes to Doc Date; Master Date is read-only.)
 
 1. The date on the document itself (an email's sent date; the date on the face of a letter, contract, or deck).
 2. An email's date is its sent time in the time zone the rulings file names. Before relying on a platform's email times, compare a few with the times printed in the email headers to learn which zone the platform stores.
@@ -114,7 +119,7 @@ Every row needs a correct date, so that anyone can sort the documents in date or
 8. A printout of a web page that shows no date of its own takes its print date, with the source of that date in the basis.
 9. An undated document that is charted takes the date of its chronology row, with that stated in the basis.
 10. A platform's own date for a non-email document is often file metadata or a collection date, not the date on the document. Check it against the document before relying on it; if it is not on the document, mark the basis `{verify}`.
-11. If no date can be established, leave the field blank, say "Undated" in the basis, and list the row for the attorney. Never guess a date, and never date a document from its file name without saying so.
+11. If no date can be established, leave the field blank, say "Undated" in the basis, and list the row for the attorney. Never guess a date, and never date a document from its file name without saying so. In an upload, an undated document keeps whatever date the platform holds, unless the rulings file says to clear it; `upload.py` then lists each date it would clear.
 
 The title does not begin with the date; the date belongs in the date column.
 
@@ -123,6 +128,18 @@ The title does not begin with the date; the date belongs in the date column.
 One row per document, keyed to its document number. Columns: document number; title (descriptive, no leading date, within the cap); date and date basis; the code; flags; issue and witness tags; notes; basis or question; Bates range; pages; document type; author; recipients; one verbatim key passage with its page, and the result of the script check; chronology status; deposition exhibit number; duplicates and related copies; follow-up needed; reading level; batch. Platform mode keeps the platform's original title and date in their own columns so every change can be traced. Folder mode adds the source file, the parent and family numbers, the sent time, the mailbox folder, and the privilege caution.
 
 The data is a JSON file; the workbook (and, in folder mode, a CSV) is rebuilt from it by `logbook.py build` and never edited by hand. The script backs up the data file before every write.
+
+## Returning the coding to the platform
+
+Platform mode only, after the attorney has reviewed the log. `upload.py` builds the upload file from the log and a fresh export; the settings' `upload` block holds everything about the platform (`references/scripts.md`, "The upload file").
+
+1. **Settle three things with the attorney** and record them in the rulings file: which fields the upload writes; the zone every uploaded time is written in; and whether an undated document keeps the date the platform holds (the default) or has it cleared. If the platform needs new fields, the attorney asks its support desk to create them, with the exact titles the settings name.
+2. **Ask for a fresh export** of the whole set, with the document ID and every field the upload writes showing. Do this last: coding entered on the platform after the export would be overwritten with the older value.
+3. **Run `logbook.py check`,** then **`upload.py check`.** It writes nothing. Read its report to the attorney: for each column, how many values change, how many are kept, and every value the upload would clear. It stops if the export lacks a column, if a log row is not in the export, or if a value is over the platform's limit. Shorten an over-long value in the log; never let a script cut it.
+4. **Run `upload.py build`** only after the attorney has heard the report. It writes the file and saves a copy of the export as the restore point. It never overwrites an upload file.
+5. **The attorney imports it,** a few rows first (`upload.py build --only <numbers>` writes a test file of just those rows), and looks at them on the platform before the rest. Nothing is sent by this skill.
+
+A row not yet coded yes or no keeps the platform's present value. Working cautions in braces go to the platform in plain parentheses. Titles, tags, the basis, and notes are the firm's work product; they go only to the firm's own platform.
 
 ## Team mode
 
