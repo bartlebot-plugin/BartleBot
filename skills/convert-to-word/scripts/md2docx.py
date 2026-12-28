@@ -1218,9 +1218,147 @@ def add_signature_line(doc, label):
     return para
 
 
-def check_signature_underscores(docx_path):
+_ADDL_COUNSEL_RE = re.compile(
+    r'^\s*\[?\s*Additional\s+Counsel\s+(Listed\s+)?on\s+(the\s+)?Signature\s+Pages?\s*\]?\s*$',
+    re.I)
+
+# Children of w:pPr that follow w:spacing in the schema (CT_PPr order).
+_PPR_AFTER_SPACING = ('ind', 'contextualSpacing', 'mirrorIndents', 'suppressOverlap',
+                      'jc', 'textDirection', 'textAlignment', 'textboxTightWrap',
+                      'outlineLvl', 'divId', 'cnfStyle', 'rPr', 'sectPr', 'pPrChange')
+
+
+def _set_ppr_spacing(p_el, **attrs):
+    """Set w:spacing attributes on a paragraph (plain lxml element), creating
+    w:pPr / w:spacing in schema order. Returns True if anything changed."""
+    w = '{%s}' % _W
+    pPr = p_el.find(w + 'pPr')
+    if pPr is None:
+        pPr = etree.Element(w + 'pPr')
+        p_el.insert(0, pPr)
+    sp = pPr.find(w + 'spacing')
+    changed = False
+    if sp is None:
+        sp = etree.Element(w + 'spacing')
+        for tag in _PPR_AFTER_SPACING:
+            anchor = pPr.find(w + tag)
+            if anchor is not None:
+                anchor.addprevious(sp)
+                break
+        else:
+            pPr.append(sp)
+        changed = True
+    for k, v in attrs.items():
+        if sp.get(w + k) != v:
+            sp.set(w + k, v)
+            changed = True
+    # "Auto" and line-count spacing would override the point values just set.
+    drop = []
+    if 'before' in attrs:
+        drop += ['beforeAutospacing', 'beforeLines']
+    if 'after' in attrs:
+        drop += ['afterAutospacing', 'afterLines']
+    for k in drop:
+        if sp.get(w + k) is not None:
+            del sp.attrib[w + k]
+            changed = True
+    return changed
+
+
+def _blank_removable(p_el):
+    """(blank, removable) for a paragraph: blank = prints nothing; removable =
+    blank and holds nothing whose loss would change the document (a section
+    break, a field, a bookmark, a drawing, a comment mark, a tracked change)."""
+    w = '{%s}' % _W
+    if p_el.tag != w + 'p':
+        return False, False
+    if ''.join(t.text or '' for t in p_el.iter(w + 't')).strip():
+        return False, False
+    printing = ('drawing', 'pict', 'object', 'br', 'sym', 'footnoteReference',
+                'endnoteReference', 'fldSimple', 'instrText')
+    if any(p_el.find('.//' + w + t) is not None for t in printing):
+        return False, False
+    if p_el.find('.//{*}AlternateContent') is not None:
+        return False, False
+    keep = ('sectPr', 'fldChar', 'bookmarkStart', 'bookmarkEnd', 'commentRangeStart',
+            'commentRangeEnd', 'commentReference', 'ins', 'del', 'sdt')
+    if any(p_el.find('.//' + w + t) is not None for t in keep):
+        return True, False
+    return True, True
+
+
+def conform_cover_and_dated_lines(docx_path):
+    """Two frame lines a conversion keeps (12/18/2026).
+
+    Conventions §50: "[Additional Counsel on Signature Page]" follows the last
+    counsel block with no blank paragraph between, at exactly 12 pt line
+    spacing, 12 pt before, no space after. An empty paragraph before the line
+    is removed and the spacing is set; a blank paragraph that cannot be
+    removed draws a warning.
+
+    Conventions §51: a "Dated:" line still drawn with underscores (a shell
+    built before §18) is set to exactly 15 pt line spacing.
+
+    Returns the text of each "Dated:" line this call set to exactly 15 pt,
+    so the underscore warning does not report the same line twice."""
+    w = '{%s}' % _W
+    with zipfile.ZipFile(docx_path) as z:
+        data = z.read('word/document.xml')
+    root = etree.fromstring(data)
+    removed = spaced = dated = 0
+    stuck = []
+    dated_ok = []
+    for p in list(root.iter(w + 'p')):
+        if p.getparent() is None:
+            continue
+        text = ''.join(t.text or '' for t in p.iter(w + 't'))
+        if _ADDL_COUNSEL_RE.match(text):
+            while True:
+                prev = p.getprevious()
+                if prev is None:
+                    break
+                blank, removable = _blank_removable(prev)
+                if not blank:
+                    break
+                if not removable:
+                    stuck.append(text.strip()[:60])
+                    break
+                prev.getparent().remove(prev)
+                removed += 1
+            if _set_ppr_spacing(p, before='240', after='0', line='240', lineRule='exact'):
+                spaced += 1
+        elif '___' in text and re.match(r'\s*Dated\s*:', text, re.I):
+            if _set_ppr_spacing(p, line='300', lineRule='exact'):
+                dated += 1
+                dated_ok.append(text.strip()[:60])
+    if removed or spaced or dated:
+        new = etree.tostring(root, xml_declaration=True, encoding='UTF-8', standalone=True)
+        tmp = docx_path + '.lines'
+        with zipfile.ZipFile(docx_path, 'r') as zin, \
+                zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as zout:
+            for item in zin.infolist():
+                zout.writestr(item, new if item.filename == 'word/document.xml'
+                              else zin.read(item.filename))
+        os.replace(tmp, docx_path)
+    if removed or spaced:
+        print('"[Additional Counsel on Signature Page]" line (conventions §50): '
+              f"{removed} blank paragraph(s) before it removed; spacing set on "
+              f"{spaced} line(s) (exactly 12 pt, 12 pt before, none after).")
+    if stuck:
+        print('Warning: a blank paragraph before "[Additional Counsel on Signature '
+              'Page]" could not be removed (it holds a section break, a field, or a '
+              "bookmark) - fix in Word (conventions §50).")
+    if dated:
+        print(f'"Dated:" line (conventions §51): {dated} underscore line(s) set to '
+              "exactly 15 pt. The line is still drawn with underscores; rebuild the "
+              "shell's line as an underlined tab when convenient (conventions §18).")
+    return dated_ok
+
+
+def check_signature_underscores(docx_path, skip=()):
     """Warn about underscore runs of 3+ in signature-style paragraphs or on a
-    'Dated:'/'By:' line — those must be underlined tabs (9/7/2026)."""
+    'Dated:'/'By:' line — those must be underlined tabs (9/7/2026). Lines in
+    `skip` were just set to exactly 15 pt and reported (conventions §51)."""
     hits = []
     with zipfile.ZipFile(docx_path) as z:
         xml = z.read('word/document.xml').decode('utf-8', errors='replace')
@@ -1231,6 +1369,8 @@ def check_signature_underscores(docx_path):
         sty = re.search(r'<w:pStyle w:val="([^"]+)"', p)
         sty = sty.group(1) if sty else ''
         if sty.startswith('Signature') or re.match(r'\s*(Dated|By)\s*:', text):
+            if text.strip()[:60] in skip:
+                continue
             hits.append(text.strip()[:60])
     if hits:
         print("Warning: underscore signature line(s) found — firm rule is an "
@@ -2620,7 +2760,8 @@ def convert(input_path, output_path, reference_path=None,
         print(f"Warning: {open_recipients} Recipient control(s) still read [Recipient] "
               "- pass --recipient \"<addressee>\" (conventions §28).")
 
-    check_signature_underscores(output_path)
+    dated_set = conform_cover_and_dated_lines(output_path)
+    check_signature_underscores(output_path, skip=dated_set)
     left = remaining_placeholders(output_path)
     if left:
         print("Placeholders still open: " + ", ".join(left))

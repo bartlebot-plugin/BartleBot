@@ -78,7 +78,7 @@ Follow the firm's pattern:
 
 - Quote or describe every response exactly; cite request numbers for every point. A misquoted response in Exhibit A undercuts the motion.
 - Firm, specific, professional. No sarcasm, no characterizations of counsel, no threats beyond the motion the rules allow.
-- Disclose nothing privileged or strategic: no internal assessments, no consultant findings, no case theory beyond the complaint, unless the attorney approves the specific sentence.
+- Disclose nothing privileged or strategic: no internal assessments, no consultant findings, no case theory beyond the complaint, unless the attorney approves the specific sentence. Consider what opposing counsel will infer from what the letter emphasizes and from what it leaves out.
 - For each issue, say what will cure it. A deficiency without a cure is not a meet-and-confer point.
 - Use the defined terms of the requests and responses; one name per party throughout.
 - Draft in markdown, then produce the Word letter with the convert-to-word skill on the signing attorney's letterhead (`--fill` for `{METHOD}`, `{addressee}`, `{subject}`, `{Name}`; the Publish Date control and Recipient control per conventions §24 and §28). Run the proofread command before it goes out.

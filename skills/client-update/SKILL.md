@@ -64,6 +64,7 @@ Using the prior letter as a format reference, draft the update with these guidel
 
 ### Important Restrictions
 - Do NOT include privileged strategy discussions or work product analysis
+- Do NOT carry over internal notes: open questions, placeholders, the firm's deliberations, or anything in the case files that was written for the team
 - Do NOT discuss specific settlement numbers unless instructed
 - Do NOT make predictions about outcomes
 - Keep descriptions of legal arguments at a summary level

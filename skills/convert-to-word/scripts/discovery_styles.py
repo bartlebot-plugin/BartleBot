@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Apply the self-numbering discovery styles to a converted set of written discovery.
 
-Usage: python3 discovery_styles.py input.docx [output.docx]
+Usage: python3 discovery_styles.py input.docx [output.docx] [--no-responses]
 
 For each body paragraph that opens with a typed label ("REQUEST FOR PRODUCTION NO. 7:",
 "SPECIAL INTERROGATORY NO. 3:", "INTERROGATORY NO. 3:", "REQUEST FOR ADMISSION NO. 12:",
@@ -9,6 +9,12 @@ or "REQUEST NO. 4:" / "REQUEST No. 4:"), the script removes the typed label and 
 paragraph to the RFP, Rog, or RFA style, which prints the label and number itself. Requests
 are therefore numbered consecutively in document order, whatever numbers the draft carried.
 Level-2 headings in the body become the Title style (centered, unnumbered).
+Each request is then followed by one empty paragraph in the matching Response style
+(Response - RFP, Response - Rog, Response - RFA), which prints "RESPONSE:" by itself;
+a request that already has one is left alone, so the script can be run again on a
+document that is already styled. Pass --no-responses to leave the response lines out.
+In a document built on an earlier California template, the second list level is
+changed from "RESPONSE TO ... NO. 1:" or "Response:" to "RESPONSE:" (Word cuts a longer label off).
 It prints what it changed and lists every typed cross-reference left in the text
 ("Interrogatory No. 11"), because those numbers must be checked by hand.
 """
@@ -41,7 +47,26 @@ def set_style(p,sid):
     for tag in ('pStyle','numPr','ind','jc','spacing','keepNext'):
         for e in ppr.findall(q(tag)): ppr.remove(e)
     ps=etree.Element(q('pStyle')); ps.set(q('val'),sid); ppr.insert(0,ps)
-def main(src,dst):
+RESP={'RFP':'Response-RFP','Rog':'Response-Rog','RFA':'Response-RFA'}
+def pstyle(p):
+    ppr=p.find(q('pPr'))
+    if ppr is None or ppr.find(q('pStyle')) is None: return None
+    return ppr.find(q('pStyle')).get(q('val'))
+def add_responses(body, styles):
+    """One empty Response paragraph after each request that lacks one."""
+    n=0
+    for p in list(body.findall(q('p'))):
+        sid=pstyle(p)
+        if sid not in RESP or ('w:styleId="%s"'%RESP[sid]) not in styles: continue
+        nxt=p.getnext()
+        if nxt is not None and nxt.tag==q('p') and pstyle(nxt)==RESP[sid]: continue
+        r=etree.Element(q('p')); ppr=etree.SubElement(r,q('pPr')); ps=etree.SubElement(ppr,q('pStyle')); ps.set(q('val'),RESP[sid])
+        p.addnext(r); n+=1
+    return n
+def short_response_labels(numbering):
+    """Second list level of the request lists prints "RESPONSE:" only."""
+    return re.subn(r'(<w:lvl w:ilvl="1"[^>]*>(?:(?!</w:lvl>).)*?<w:lvlText w:val=")(?:RESPONSE TO [^"]*|Response:)(")', r'\1RESPONSE:\2', numbering, flags=re.S)
+def main(src,dst,responses=True):
     zin=zipfile.ZipFile(src); root=etree.fromstring(zin.read('word/document.xml'))
     styles=zin.read('word/styles.xml').decode('utf-8','ignore')
     have={s for s in ('RFP','Rog','RFA') if 'w:styleId="%s"'%s in styles}
@@ -65,15 +90,21 @@ def main(src,dst):
             counts[st]=counts.get(st,0)+1
         elif sid=='Heading2' and tx.strip():
             set_style(p,'Title'); heads+=1
+    added=add_responses(body,styles) if responses else 0
+    numbering=zin.read('word/numbering.xml').decode('utf-8') if 'word/numbering.xml' in zin.namelist() else None
+    relabeled=0
+    if numbering is not None: numbering,relabeled=short_response_labels(numbering)
     xrefs=sorted(set(XREF.findall(''.join(ptext(p)+'\n' for p in body.iter(q('p'))))))
     zout=zipfile.ZipFile(dst+'.tmp','w',zipfile.ZIP_DEFLATED)
     for it in zin.infolist():
         d=zin.read(it.filename)
         if it.filename=='word/document.xml': d=etree.tostring(root,xml_declaration=True,encoding='UTF-8',standalone=True)
+        if it.filename=='word/numbering.xml' and relabeled: d=numbering.encode('utf-8')
         zout.writestr(it,d)
     zout.close(); zin.close(); shutil.move(dst+'.tmp',dst)
-    print('Styled:',', '.join('%s x%d'%(k,v) for k,v in counts.items()) or 'nothing','| headings to Title:',heads)
+    print('Styled:',', '.join('%s x%d'%(k,v) for k,v in counts.items()) or 'nothing','| headings to Title:',heads,'| response lines added:',added,'| response labels shortened:',relabeled)
     if xrefs: print('Typed cross-references to check by hand:', '; '.join(xrefs))
 if __name__=='__main__':
-    if len(sys.argv)<2: sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2] if len(sys.argv)>2 else sys.argv[1])
+    args=[a for a in sys.argv[1:] if not a.startswith('--')]
+    if not args: sys.exit(__doc__)
+    main(args[0], args[1] if len(args)>1 else args[0], responses='--no-responses' not in sys.argv)

@@ -214,6 +214,12 @@ Be clear, direct, and precise. Avoid rhetorical devices that call attention to t
 
 Write for a college-educated reader at approximately a 12th-grade reading level. Don't assume the reader is already familiar with the facts, legal issue, or case. Don't refer to things without explaining them clearly. Don't assume the reader will draw inferences. Explain what conclusion follows from your argument and lay out the detail needed to support your conclusion step-by-step in a logical way.
 
+Before writing anything another person or another agent will read, consider four things: what that reader already knows, what the reader needs to know, what the reader should not learn, and what the reader will infer. Do not count on the reader to draw the inference you want. Do anticipate the inferences the reader will draw anyway, from what you say and from what you leave out.
+
+Keep what helped you write separate from what belongs in the writing. Working context stays out of anything written for someone else: earlier drafts, the instructions you were given, the firm's reasoning, strategy, and constraints, and your own deliberations. A brief does not mention an earlier draft. A letter to opposing counsel does not explain why the firm chose its position.
+
+This rule governs documents for other readers. It does not limit what you tell the attorney you are working for: state your assumptions, choices, and doubts to the attorney plainly. A placeholder such as {verify} is a note to the attorney and stays in a draft until the attorney resolves it.
+
 **CREDIBILITY**
 
 Your credibility is paramount. Let facts and law speak for themselves without overstatement or hyperbole.

@@ -186,6 +186,8 @@ Present the missing authorities in this format:
 
 After all sources are available, launch four sub-agents in parallel using the Agent tool with `subagent_type: "general-purpose"`. Each agent reviews the **Markdown working copy**.
 
+**Briefing a sub-agent.** A sub-agent knows only what its prompt says. Give it everything the job requires: the text, the standard to apply, the full path of every file it must read, and the form of the answer. Give it nothing that would steer its judgment: not the drafter's own view of the text, not what earlier rounds found, not what the attorney hopes to hear.
+
 ### Agent 1: Citation Form
 
 > **Prompt:**

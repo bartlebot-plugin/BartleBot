@@ -91,7 +91,7 @@ In addition to the above specific rules, flag:
 
 ## Phase 1: Parallel Review
 
-Launch three sub-agents in parallel using the Agent tool with `subagent_type: "general-purpose"`. Each agent reviews the **Markdown working copy** from a different angle. The agents receive only the text of the working copy — not the change log or any prior error lists.
+Launch three sub-agents in parallel using the Agent tool with `subagent_type: "general-purpose"`. Each agent reviews the **Markdown working copy** from a different angle. The agents receive only the text of the working copy — not the change log or any prior error lists. A sub-agent knows only what its prompt says. Give it everything the job requires: the text, the standard to apply, the full path of every file it must read, and the form of the answer.
 
 ### Agent 1: Grammar and Punctuation
 

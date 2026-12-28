@@ -8,6 +8,8 @@ Drafting conventions for every brief. This is the single copy, at the plugin roo
 
 The reader is a busy judge or law clerk: legally sophisticated, a generalist, and new to this case. The reader knows the law in general but not this statute, contract, technology, or record, has read nothing but the brief up to the sentence in hand, and will read it once. Write in the register of a careful judicial opinion, in the authoritative voice of a skilled advocate.
 
+The reader also draws conclusions the brief does not intend: from an argument left unanswered, a fact omitted, a concession, or a point argued at greater length than it deserves. Before a section is final, ask what the judge will conclude from what is missing and from what is overdone.
+
 ## Register and Reasoning
 
 These rules govern all brief prose. They come from comparing drafted briefs against the versions counsel filed.
