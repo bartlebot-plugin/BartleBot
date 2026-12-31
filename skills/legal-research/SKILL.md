@@ -105,7 +105,7 @@ After processing the first batch, step back and evaluate what you have and what 
 
 Present the gap analysis to the user with specific action items:
 
-1. **Citations to pull** — formatted for Westlaw's Find feature
+1. **Citations to pull** — formatted for Westlaw's Find feature. A free source such as CourtListener is fine for getting a sense of the law, but every case that will be cited in a filing needs its Westlaw copy in the case's legal research folder for cite-checking: list those cases in one semicolon-separated string for the user to pull
 2. **Additional queries to run** — with explanations of what each targets
 3. **Open questions** — factual or strategic questions that require the user's input
 

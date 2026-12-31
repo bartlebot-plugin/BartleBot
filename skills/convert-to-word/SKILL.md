@@ -330,7 +330,7 @@ Exactly 24 pt is the default, not a rule for every firm. A firm sets `word.court
 
 A document generated without a reference, or from a reference whose footers carry no page number, gets a centered page number in the footer of each section. The script writes a `PAGE` field (so Word renders the actual page number, not a static "1"). Footer font is Times New Roman 12 pt black to match the body.
 
-If the `--reference` template's footers already contain a PAGE field — every firm template and case shell does (Case No. / – PAGE – / small-caps title) — the script leaves them untouched. A PAGE field in a header counts too (the letterheads, fax, and memo number in the continuation header), and a correspondence reference never gets a footer.
+If the `--reference` template's footers already contain a PAGE field — every firm template and case shell does (Case No. / – PAGE – / small-caps title) — the script leaves them untouched. When a case shell has a numbered footer that its text section does not use, the script links that footer and prints a note; fix the shell itself as well (word-templates, step 4). A PAGE field in a header counts too (the letterheads, fax, and memo number in the continuation header), and a correspondence reference never gets a footer.
 
 ### 5. Never hard-code section numbers — correspondence and client letters included
 

@@ -721,7 +721,82 @@ def _nearest_heading(styles, level, created):
     return None
 
 
-def ensure_styles(doc, fonts_only=False, keep_fonts=False, court_template=False):
+# Styles that follow the heading or title they are based on when its spacing
+# changes; every other style based on a heading keeps the spacing it had.
+_HEADING_FOLLOWERS = {'Section Title', 'Answer Heading', 'Affirmative Defense'}
+
+
+def _heading_based_spacing(styles):
+    """Effective spacing of each paragraph style that is based on a heading
+    or the Title but is not one (Rog, RFP, RFA, and the like)."""
+    out = {}
+    for st in styles.element.findall(qn('w:style')):
+        if st.get(qn('w:type')) != 'paragraph':
+            continue
+        style = next((s for s in styles if s.element is st), None)
+        if style is None or style.name in _HEADING_FOLLOWERS \
+                or re.match(r'(?i)(heading [1-9]|title)$', style.name):
+            continue
+        base, seen = style.base_style, set()
+        while base is not None and base.style_id not in seen:
+            seen.add(base.style_id)
+            if re.match(r'(?i)(heading [1-9]|title)$', base.name):
+                out[style.name] = (style, _effective_spacing(style))
+                break
+            base = base.base_style
+    return out
+
+
+def _clear_heading_first_line(doc):
+    """No heading style has a first-line indent (12/31/2026). Removes one
+    from every heading style, and from every list level linked to a heading;
+    a hanging indent under the outline number is kept. Returns the names of
+    the styles changed."""
+    changed, ids = [], {}
+    for style in doc.styles:
+        if not re.match(r'(?i)heading [1-9]$', style.name or ''):
+            continue
+        ids[style.style_id] = style.name
+        chain, st, seen = [], style, set()
+        while st is not None and st.style_id not in seen:
+            seen.add(st.style_id)
+            chain.append(st)
+            st = st.base_style
+        for k, st in enumerate(chain):
+            ind = st.element.find(qn('w:pPr') + '/' + qn('w:ind'))
+            if ind is None or (ind.get(qn('w:firstLine')) is None
+                               and ind.get(qn('w:hanging')) is None):
+                continue
+            if ind.get(qn('w:hanging')) is None \
+                    and int(ind.get(qn('w:firstLine')) or 0) > 0:
+                if k == 0:
+                    del ind.attrib[qn('w:firstLine')]
+                    if not ind.attrib:
+                        ind.getparent().remove(ind)
+                    changed.append(style.name)
+                    continue        # an inherited indent may still apply
+                if not re.match(r'(?i)heading [1-9]$', st.name or ''):
+                    style.paragraph_format.first_line_indent = Pt(0)
+                    changed.append(style.name)
+            break
+    try:
+        root = doc.part.numbering_part.element
+    except Exception:
+        root = None
+    if root is not None:
+        for lvl in root.iter(qn('w:lvl')):
+            link = lvl.find(qn('w:pStyle'))
+            ind = lvl.find(qn('w:pPr') + '/' + qn('w:ind'))
+            if link is None or ind is None or link.get(qn('w:val')) not in ids:
+                continue
+            if int(ind.get(qn('w:firstLine')) or 0) > 0:
+                ind.set(qn('w:firstLine'), '0')
+                changed.append(ids[link.get(qn('w:val'))])
+    return sorted(set(changed))
+
+
+def ensure_styles(doc, fonts_only=False, keep_fonts=False, court_template=False,
+                  unlined_court=False, lined_court=False):
     """Configure firm-standard styles on the document.
 
     fonts_only (correspondence and internal templates — letterheads, fax,
@@ -746,6 +821,19 @@ def ensure_styles(doc, fonts_only=False, keep_fonts=False, court_template=False)
     nothing added (no 6 pt after), and a created Heading takes the line
     spacing and space before and after of the nearest heading the template
     defines. Each style created this way is reported.
+
+    unlined_court (court papers without line numbers; 12/31/2026): headings
+    are single-spaced with 6 pt after, and the Title is single-spaced with
+    the template's own space before and after (conventions §23). Line-numbered
+    paper keeps the exact spacing of §22.
+
+    lined_court (line-numbered California paper; 12/31/2026): the Title is at
+    exactly 15 pt with 9 pt after and nothing before, which together fill one
+    24 pt line of the grid, so the text stays beside the line numbers. Heading 2
+    takes 6 pt after for the same reason.
+
+    The Bulleted List is exactly 18 pt, 6 pt after, with a 0.5" right indent
+    in every paper, letter, and memo, except under --court-spacing template.
     """
     styles = doc.styles
     from docx.enum.style import WD_STYLE_TYPE
@@ -776,8 +864,9 @@ def ensure_styles(doc, fonts_only=False, keep_fonts=False, court_template=False)
         },
         'Bulleted List': {
             'font': 'Times New Roman', 'size': 12, 'color': (0, 0, 0),
-            'space_before': 0, 'space_after': 0, 'line_spacing': 24,
-            'left_indent': Inches(0.75), 'hanging': Inches(0.25),
+            'space_before': 0, 'space_after': 6, 'line_spacing': 18,
+            'left_indent': Inches(0.75), 'right_indent': Inches(0.5),
+            'hanging': Inches(0.25),
             'alignment': WD_ALIGN_PARAGRAPH.LEFT,
         },
         'Numbered List': {
@@ -825,23 +914,27 @@ def ensure_styles(doc, fonts_only=False, keep_fonts=False, court_template=False)
         'Heading 3': {
             'font': 'Times New Roman', 'size': 12, 'color': (0, 0, 0),
             'space_before': 0, 'space_after': 6, 'line_spacing': 18,
-            'alignment': WD_ALIGN_PARAGRAPH.JUSTIFY,
-            'first_indent': Inches(0.5), 'keep_with_next': True,
+            'alignment': WD_ALIGN_PARAGRAPH.JUSTIFY, 'keep_with_next': True,
         },
         'Heading 4': {
             'font': 'Times New Roman', 'size': 12, 'color': (0, 0, 0),
             'space_before': 0, 'space_after': 6, 'line_spacing': 18,
-            'alignment': WD_ALIGN_PARAGRAPH.JUSTIFY,
-            'first_indent': Inches(0.5), 'keep_with_next': True,
+            'alignment': WD_ALIGN_PARAGRAPH.JUSTIFY, 'keep_with_next': True,
         },
         'Heading 5': {
             'font': 'Times New Roman', 'size': 12, 'color': (0, 0, 0),
             'space_before': 0, 'space_after': 6, 'line_spacing': 18,
-            'alignment': WD_ALIGN_PARAGRAPH.JUSTIFY,
-            'first_indent': Inches(0.5), 'keep_with_next': True,
+            'alignment': WD_ALIGN_PARAGRAPH.JUSTIFY, 'keep_with_next': True,
         },
     }
 
+    if lined_court and not fonts_only and not keep_fonts:
+        style_defs['Title'].update(space_before=0, line_spacing=15,
+                                   space_after=9)
+        # 18 pt + 6 pt fills one line of the grid (was 12 pt after).
+        style_defs['Heading 2'].update(space_after=6)
+    restyle = unlined_court and not fonts_only and not keep_fonts
+    based_on_heading = _heading_based_spacing(styles) if restyle else {}
     created_headings = set()
     for name, props in style_defs.items():
         existed = True
@@ -873,11 +966,15 @@ def ensure_styles(doc, fonts_only=False, keep_fonts=False, court_template=False)
             props = {k: v for k, v in props.items()
                      if k not in ('line_spacing', 'line_rule', 'space_before',
                                   'space_after')}
+            if name == 'Bulleted List' and court_template:
+                props.pop('right_indent', None)
             if name == 'Flush Body Text':
                 props.pop('alignment', None)
                 props['first_indent'] = Inches(0)
             elif not court_template:
                 props['space_after'] = 6
+                if name == 'Bulleted List':
+                    props['line_spacing'] = 18
             if court_template:
                 print(f'Court spacing: the template has no "{name}" style; '
                       'created with the template\'s Body Text spacing.')
@@ -903,6 +1000,24 @@ def ensure_styles(doc, fonts_only=False, keep_fonts=False, court_template=False)
             # replace the hanging indent (11/10/2026).
             props = {k: v for k, v in props.items()
                      if k not in ('first_indent', 'alignment')}
+        single = None
+        if restyle and (name == 'Title' or name.startswith('Heading ')):
+            single = {'w:line': '240', 'w:lineRule': 'auto'}
+            props = {k: v for k, v in props.items() if k != 'line_spacing'}
+            if name == 'Title':
+                if existed:     # the template's own space before and after
+                    props = {k: v for k, v in props.items()
+                             if k not in ('space_before', 'space_after')}
+            else:
+                props['space_before'] = 6 if name == 'Heading 2' else 0
+                props['space_after'] = 6
+        if existed and name == 'Bulleted List' and (fonts_only or keep_fonts) \
+                and not court_template:
+            # A letter's or memo's own bulleted list keeps its left indent
+            # and alignment and takes the house spacing (12/31/2026).
+            _write_style_spacing(style, {'w:line': '360', 'w:lineRule': 'exact',
+                                         'w:after': '120'})
+            style.paragraph_format.right_indent = Inches(0.5)
         try:
             if keep_fonts and existed:
                 continue
@@ -914,8 +1029,22 @@ def ensure_styles(doc, fonts_only=False, keep_fonts=False, court_template=False)
                 _apply_style_props(style, props)
             if heading_spacing:
                 _write_style_spacing(style, heading_spacing)
+            if single:
+                _write_style_spacing(style, single)
         except Exception:
             pass
+
+    for name, (style, before) in based_on_heading.items():
+        if name in style_defs:
+            continue
+        now = _effective_spacing(style)
+        kept = {k: v for k, v in before.items() if now.get(k) != v}
+        if kept:
+            _write_style_spacing(style, kept)
+    cleared = _clear_heading_first_line(doc)
+    if cleared:
+        print('First-line indent removed from heading style(s): '
+              + ', '.join(cleared))
 
     # Table of Authorities is left-aligned, never justified (9/3/2026).
     for st in styles.element.findall(qn('w:style')):
@@ -1913,6 +2042,61 @@ def _template_has_page_numbers(doc):
     return False
 
 
+def _relink_numbered_footer(doc):
+    """Repair a case shell whose text section is not linked to its numbered
+    footer (12/29/2026).
+
+    A shell can carry a footer part with a PAGE field that no section uses;
+    _template_has_page_numbers() finds the part, so no footer is added and
+    the document prints without page numbers. This looks at the footer (and
+    header) the LAST section actually uses, its own or one inherited from an
+    earlier section. When neither has a PAGE field and an unused numbered
+    footer part exists, the last section is linked to that part. The caption
+    section is left alone: a cover page carries no number (conventions 16).
+    Returns the part name linked, or None when nothing needed repair."""
+    page = re.compile(r'instrText[^>]*>\s*PAGE\b|w:instr="\s*PAGE\b')
+    rels = doc.part.rels
+
+    def numbered(rid):
+        return rid in rels and bool(page.search(
+            rels[rid].target_part.blob.decode('utf-8', errors='replace')))
+
+    sects = list(doc.element.body.iter(qn('w:sectPr')))
+    if not sects:
+        return None
+    used, current = set(), {}
+    for sect in sects:
+        for kind in ('footer', 'header'):
+            for ref in sect.findall(qn(f'w:{kind}Reference')):
+                rid = ref.get(qn('r:id'))
+                used.add(rid)
+                if ref.get(qn('w:type'), 'default') == 'default':
+                    current[kind] = rid
+    if any(numbered(rid) for rid in current.values()):
+        return None
+    spare = [(str(rel.target_part.partname), rid)
+             for rid, rel in rels.items()
+             if rel.reltype.endswith('/footer') and rid not in used
+             and numbered(rid)]
+    if not spare:
+        return None
+    # Several spare footers: the highest-numbered part is the one the firm
+    # templates use for the text section.
+    spare.sort(key=lambda t: int((re.findall(r'(\d+)\.xml$', t[0]) or [0])[0]))
+    name, rid = spare[-1]
+    last = sects[-1]
+    for ref in last.findall(qn('w:footerReference')):
+        if ref.get(qn('w:type'), 'default') == 'default':
+            ref.set(qn('r:id'), rid)
+            break
+    else:
+        ref = OxmlElement('w:footerReference')
+        ref.set(qn('w:type'), 'default')
+        ref.set(qn('r:id'), rid)
+        last.insert(0, ref)
+    return name
+
+
 # Deposition outlines (10/23/2026): Depo Outline.dotx and any outline
 # built from it. Every question is a numbered outline heading (Heading 1-6,
 # I. / A. / 1. / a. / i. / bullet); exhibit and document references use the
@@ -2450,7 +2634,11 @@ def build_docx(classified, output_path, reference_path=None, footnotes_dict=None
             print('Court spacing: template is not applied to line-numbered '
                   'pleading paper; exactly 24 pt kept.')
         ensure_styles(doc, fonts_only=bool(correspondence) or keep_template,
-                      keep_fonts=bool(memo), court_template=keep_template)
+                      keep_fonts=bool(memo), court_template=keep_template,
+                      unlined_court=court_doc
+                      and not _is_lined_reference(doc, reference_path),
+                      lined_court=court_doc
+                      and _is_lined_reference(doc, reference_path))
         if keep_template:
             print("Court spacing: template (the reference's own paragraph "
                   "spacing kept; fonts swept).")
@@ -2463,6 +2651,12 @@ def build_docx(classified, output_path, reference_path=None, footnotes_dict=None
                 print(f'Court spacing: double ({n} style(s) changed from '
                       'exactly 24 pt to Word "Double").')
         ensure_list_numbering(doc)
+    if court_doc:
+        relinked = _relink_numbered_footer(doc)
+        if relinked:
+            print(f'Page numbers: the reference had a numbered footer '
+                  f'({relinked}) that its text section did not use; linked '
+                  'it. Fix the case shell too, and check the page numbers.')
     if not outline and not correspondence and not _template_has_page_numbers(doc):
         apply_footer_page_numbers(doc)
 

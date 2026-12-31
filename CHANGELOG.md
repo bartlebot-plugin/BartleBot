@@ -2,6 +2,35 @@
 
 Entries name no firm, person, client, or case. The maintaining firm keeps the detailed build history separately.
 
+## v2.25.2 — 2026-12-31
+
+- **California Heading 2: 6 pt after, not 12** (conventions §22), in the line-numbered templates and in the converter. With 18 pt lines, that fills one 24 pt line, so the text below a one-line heading stays beside its line number. For a longer heading, set the space after by hand: 12 pt for two lines, 18 pt for three.
+
+## v2.25.1 — 2026-12-31
+
+- **California paper: no space before the Title.** The `- CAND` and `- CACD` discovery, notice, and disclosure templates had 12 pt before the title, which put the text below it half a line off the line numbers. It is removed there, and the converter writes none on line-numbered paper (conventions §22).
+
+## v2.25.0 — 2026-12-31
+
+- **The Title on California paper is exactly 15 pt with 9 pt after** (conventions §22), in the line-numbered templates and in the converter, which had been setting it to exactly 24 pt. The two add up to one 24 pt line, so the text below a one-line title stays beside its line number. The template's space before is kept.
+- **Bulleted lists in letters, faxes, and memos** follow the court-paper rule: exactly 18 pt, 6 pt after, and a 0.5" right indent (conventions §§22 and 48).
+
+## v2.24.0 — 2026-12-31
+
+- **No heading has a first-line indent.** The templates were right, but `md2docx.py` wrote a 0.5" first-line indent on Headings 3–5 whenever the template's own style set no indent. It no longer does, and it removes a first-line indent it finds in a shell's heading styles. Hanging indents under outline numbers stay (conventions §22).
+- **Headings in papers outside California are single-spaced with 6 pt after** (conventions §23), in the nine unlined court and discovery templates and in the converter. The numbered request and response styles, which are built on Heading 1, keep their 24 pt spacing.
+- **The Title in papers outside California is single-spaced.** The converter had been setting every Title to exactly 24 pt over the template's own value; on unlined papers it now uses single spacing and keeps the template's space before and after.
+- **Bulleted lists in court papers:** exactly 18 pt, 6 pt after, and a 0.5" right indent.
+- **Legal research: Westlaw copies of cited cases.** A free source is fine for a sense of the law, but every case that will be cited needs its Westlaw copy in the research folder for cite-checking.
+- A firm's own templates in `_system/templates/` are not changed by an update. Converted papers follow the new rules unless the firm's line-spacing setting is `template`; the template files themselves need the same edits.
+
+## v2.23.0 — 2026-12-31
+
+- **Written discovery outside California: section headings and numbering** (conventions §52, new). In `Written Discovery.dotx`, the combined "Definitions and Instructions" heading is now two headings, "Definitions" and "Instructions," and the requests have their own heading, a placeholder filled with "Requests for Production," "Interrogatories," or "Requests for Admission," in place of the repeated document title. All three are in the Section Title style, which is now set bold in its own right and starts a new page. The numbering restarts at 1 under "Instructions." The California state, `- CAND`, and `- CACD` templates are unchanged. A firm with its own copy of the template in `_system/templates/` keeps it; replace that copy to get the new layout.
+- **Page numbers: a case shell that does not use its numbered footer.** A shell can hold a footer with a page number that its text section never uses, so the document prints without page numbers. `md2docx.py` now links that footer to the text section and prints a note. The caption section is left alone. The word-templates skill checks page numbers section by section.
+- **Discovery drafting: a topic already asked is not asked again.** When the served sets already cover a topic, the discovery-draft skill sends it to a follow-up letter to opposing counsel instead of adding a request.
+- **Document review: every mailbox folder is opened**, Deleted Items and the like included. The script already did this; the skill now says so.
+
 ## v2.22.0 — 2026-12-24
 
 - **Model the reader; keep working context out of what you send.** The project instructions that setup writes now tell Claude, before writing anything another person or agent will read, to consider what that reader knows, needs to know, should not learn, and will infer, and to keep earlier drafts, instructions, the firm's reasoning, and its own deliberations out of documents written for someone else. The rule does not limit what Claude tells the attorney it is working for. The brief conventions add what a judge infers from what a brief omits or overdoes; the draft-brief, cite-check, and proofread skills say how to brief a sub-agent (everything the job requires, nothing that steers its judgment); client updates carry no internal notes; and meet-and-confer letters weigh what opposing counsel will infer. A firm that is already set up keeps its own `CLAUDE.md`: add the three new paragraphs at the end of its AUDIENCE section (they are in the setup skill, Step 7).
