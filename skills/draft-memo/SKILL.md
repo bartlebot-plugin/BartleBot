@@ -21,6 +21,7 @@ Use AskUserQuestion if not already clear:
   - Work-attribution / fee-split memo
   - Other internal memo
 - **Audience:** partners; co-counsel; file
+- **What the audience has already read:** the pleadings, the opinions, a co-counsel's memo, or none of them. Ask if it is not clear. The answer sets how much background the memo gives.
 - **Copies:** who gets a copy (the cc: line). If no one does, the memo carries no cc: line.
 - **Output format:** Markdown only; Markdown + Word
 

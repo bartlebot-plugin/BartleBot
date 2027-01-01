@@ -251,7 +251,9 @@ Setup offers to schedule a morning run (one report covering the calendar, deadli
 tasks, documents waiting, and an email scan), a nightly time write-up, a manager run
 (team mode), a dashboard refresh (solo mode), and a catch-up check that starts any run
 missed while the computer was off. You choose which, when, and how often.
-With the manager run, setup also offers the Decisions page (Section 6), where you answer what the run could not decide for you.
+If you manage cases, the morning run can include the manager run, so you need one task instead of
+two and the Decisions page (Section 6), where you answer what the run could not decide for you,
+is up to date each morning.
 Claude writes each task's instructions and saves them in `_system/scheduled-task-prompts/`;
 you create the task yourself in the Claude desktop app (Scheduled tasks), attach the
 BartleBot folder, turn on "Require this computer," and run it once, approving any folder
@@ -292,7 +294,8 @@ SharePoint library synced to each computer) without overwriting each other's wor
   hasn't already been handled by someone else, then files it (if you manage the case) or
   queues it for the manager. Setup creates the shortcut with you.
 - **Manager runs.** `/bartlebot:manage-cases` applies routine suggestions, puts the ones
-  that need your judgment on the Decisions page, and writes a run report. Run it by hand, or schedule it.
+  that need your judgment on the Decisions page, and writes a run report. Run it by hand,
+  schedule it, or have the morning run include it (`run_cadence: morning-run` in your profile).
 - **The Decisions page.** A private page that lists each decision waiting for you in plain
   words, with the full proposed text and, where text is replaced, the full current text.
   Each item has four buttons. **Approve**: the next manager run does it, a scheduled run

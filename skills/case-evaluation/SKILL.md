@@ -199,6 +199,8 @@ On the individual track, sections 7 and the class parts of 8, 10, and 14 read "N
 
 Follow the voice, tone, and credibility standards in `CLAUDE.md`:
 - Authoritative but not overstated. Let facts and law speak for themselves.
+- Write for an attorney who has not read the source documents, a co-counsel's memo, or the opinions, unless the user says otherwise. Start with what the defendant does, what happened, and what the theory is. Introduce each case where it first matters: who sued whom, what the court decided, and what it means for this matter. Explain each statute and technical term in plain words the first time.
+- Apply the same rule to the summary given in chat. Give the background before the conclusions that depend on it.
 - Every factual assertion sourced to a document. Every legal proposition cited to authority.
 - Use `{verify}` placeholders for facts that cannot be confirmed from available sources.
 - Use `{cite}` or `{find authority}` placeholders for legal propositions not yet supported by Westlaw research. Do not invent citations.

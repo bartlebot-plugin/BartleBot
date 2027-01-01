@@ -14,7 +14,7 @@ daily_cases: ""                         # file listing the cases the morning run
 downloads_folder: ""                    # where this user's browser saves downloads (full path on their computer); the morning run files and deletes what it downloads there
 firm_role: none                         # firm-manager | firm-backup | none
 away_until: ""                          # YYYY-MM-DD while away; the backup acts until then
-run_cadence: manual                     # manual | daily | weekly (day)
+run_cadence: manual                     # manual | daily | weekly (day) | morning-run (the morning run ends with the manager run and updates the Decisions page)
 email_folders: [Inbox]                  # e.g. [Action, Tomorrow, Next Week, Pending]
 email_lookback_days: 7                  # inbox users; folder users are scanned in full
 email_repeat_control: log               # log | sent-items

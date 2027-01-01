@@ -2,6 +2,13 @@
 
 Entries name no firm, person, client, or case. The maintaining firm keeps the detailed build history separately.
 
+## v2.26.0 — 2027-01-01
+
+- **The morning run can include the manager run.** A case manager who sets `run_cadence: morning-run` in the profile gets one run instead of two: after the email scan, the morning run carries out the decisions recorded on the Decisions page, applies routine suggestions, and puts everything else on the page, so the page is current each morning. The report has a Decisions section that lists only the cards actually waiting there. Email finds still always wait for approval. To switch: change the profile, add the manager run and the page's address to the morning-run task's prompt, and turn off the separate manager-run task.
+- **Suggestions that are already done are cleared.** The manager run compares each suggestion with the case files as they stand and clears any that someone has already carried out or that later events have overtaken, instead of asking for a decision on them.
+- **Match the background to the reader.** The project instructions that setup writes now tell Claude, in chat replies as well as documents, to consider what the reader has read and been told, to explain a source the reader has not seen before relying on it, and to skip background the reader already has. Case evaluation memos and their chat summaries are written for an attorney who has not read the sources, and draft-memo asks what the audience has read. A firm that is already set up keeps its own `CLAUDE.md`: add the new text at the end of its AUDIENCE section (it is in the setup skill, Step 7).
+- **Briefs are written to persuade.** The brief-writing conventions now say so directly: lead with the facts and authorities that are best for the client, and make the affirmative point before addressing a weak one. The duties of accuracy and candor are unchanged.
+
 ## v2.25.2 — 2026-12-31
 
 - **California Heading 2: 6 pt after, not 12** (conventions §22), in the line-numbered templates and in the converter. With 18 pt lines, that fills one 24 pt line, so the text below a one-line heading stays beside its line number. For a longer heading, set the space after by hand: 12 pt for two lines, 18 pt for three.

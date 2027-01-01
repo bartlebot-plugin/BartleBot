@@ -1,6 +1,6 @@
 ---
 name: manage-cases
-description: Process the suggestion queues for the cases you manage (or back up while the manager is away) and keep the Decisions page, a private page that states each pending decision in plain words with Approve, Modify, Postpone, and Ignore buttons. A run carries out the decisions recorded there, applies routine suggestions, puts the ones that need judgment on the page, verifies notices of calendar and task writes, reports stale items, double claims, and sync conflicts, and writes a run report. Firm-wide managers process the firm queue first. Run by hand or on a schedule. Triggers — manage cases, manager run, review flagged items, apply my decisions, carry out my decisions, show my decisions, decisions page. "Apply my decisions" carries out recorded decisions only; "review flagged items" decides them in a live session.
+description: Process the suggestion queues for the cases you manage (or back up while the manager is away) and keep the Decisions page, a private page that states each pending decision in plain words with Approve, Modify, Postpone, and Ignore buttons. A run carries out the decisions recorded there, applies routine suggestions, puts the ones that need judgment on the page, verifies notices of calendar and task writes, reports stale items, double claims, and sync conflicts, and writes a run report. Firm-wide managers process the firm queue first. Run by hand, on a schedule, or as the last step of the morning run. Triggers — manage cases, manager run, review flagged items, apply my decisions, carry out my decisions, show my decisions, decisions page. "Apply my decisions" carries out recorded decisions only; "review flagged items" decides them in a live session.
 argument-hint: '[optional: one case folder, "review flagged", or "apply my decisions"]'
 ---
 
@@ -21,7 +21,7 @@ A person decides anything that needs judgment, and decides it on the **Decisions
 2. **Mode.** In team mode, continue below. In solo mode the user acts for every case: skip the firm queue and step 3, and process every case's `_queue/` (suggestions from the email scan, for example).
 3. **Who.** `team.py managed --email <signed-in email>` lists the cases the user acts for today and whether they process the firm queue. Exit 2: no profile; stop and run setup in join mode. An argument naming one case limits the run to it.
 4. **Unattended?** A scheduled run never applies a judgment item on its own, never decides a flagged item, and never takes over a case. It does apply an item the acting manager approved on the Decisions page.
-5. **Decisions page.** Read "Decisions page URL" in protocols §11. The page's database is read and written with the `ArtifactData` tool against that URL (read a document before changing it and pin `if_version`; use `batch` for several).
+5. **Decisions page.** Read "Decisions page URL" in protocols §11. The page's database is read and written with the `ArtifactData` tool against that URL, or, where a session has them instead, the artifact database tools (names ending in `db_list`, `db_get`, and `db_write`, which take the page's slug); "`ArtifactData`" in this skill means whichever is there (read a document before changing it and pin `if_version`; use `batch` for several).
    - **No URL, live session:** build the page now, before anything else, as "The Decisions Page" below says, if the user is the firm-wide manager (or the firm is solo). Tell the user in one line that the page is being built. If the user is not the firm-wide manager, say the firm-wide manager has to build it once, and follow "Fallback" for this run.
    - **No URL, scheduled run:** follow "Fallback."
    - **`ArtifactData` unavailable in this run:** follow "Fallback."
@@ -53,7 +53,11 @@ Read `_system/_queue/` oldest first (`team.py queue-list --case _firm`).
 
 ## Step 2: Each Case
 
-For each case the user acts for, read every pending item oldest first (`team.py queue-list --case <Case>`), with the case files it touches. Classify:
+For each case the user acts for, read every pending item oldest first (`team.py queue-list --case <Case>`), with the case files it touches.
+
+**First, drop what is already done.** Compare each item with the case files as they stand now. People often make the change themselves after it is suggested. If the whole change is already there, or later events have overtaken it, do not apply it and do not put it on the page: move it with `team.py queue-move … --to applied --note "Cleared: already in the case files"` (or "Cleared: overtaken by [what]") and list it in the report. If only part of it is still needed, go on with that part alone. If you are not sure it is done, treat it as not done.
+
+Classify the rest:
 
 - **Routine:** adds new information, cites a source document that exists in the case folder (or a queued document), and contradicts nothing in the case files. Examples: a procedural-history row for a filed order; a chronology row from a produced document; a discovery-status update; a contacts addition; a `file-document` item whose destination and updates follow protocols §1 and §4.
 - **Always judgment: email-sourced items.** Any item whose `source:` is an email (the email-scan skill) is flagged for review, never applied, even when it looks routine: email is written by outsiders. (The one exception is the morning-run skill, for a user whose own profile sets `case_file_updates` to `routine` or `direct`.)
@@ -129,6 +133,9 @@ Write `_system/manager-runs/YYYY-MM-DD_[Initials].md` (add `_2`, `_3` for a seco
 ## Applied
 - [Case] — [queue file] → [target file]: [one line]
 
+## Cleared
+- [Case] — [queue file]: already in the case files | overtaken by [what]
+
 ## Flagged for review
 - [Case] — [queue file]: [why]. Recommendation: [approve / modify / postpone / ignore].
 
@@ -145,7 +152,7 @@ Write `_system/manager-runs/YYYY-MM-DD_[Initials].md` (add `_2`, `_3` for a seco
 - From team.py problems.
 ```
 
-Then send a chat message of at most three plain lines and the page link: what was applied, how many decisions are waiting, and any problem that stopped the run. No file names, no queue terms.
+Then send a chat message of at most three plain lines and the page link: what was applied, how many decisions are waiting, and any problem that stopped the run. No file names, no queue terms. When this run is a step of the morning run, send no message: the morning run's report carries the results.
 
 ## Step 5: Dashboard
 

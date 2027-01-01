@@ -10,6 +10,8 @@ The reader is a busy judge or law clerk: legally sophisticated, a generalist, an
 
 The reader also draws conclusions the brief does not intend: from an argument left unanswered, a fact omitted, a concession, or a point argued at greater length than it deserves. Before a section is final, ask what the judge will conclude from what is missing and from what is overdone.
 
+**Write to persuade.** A brief is advocacy, not a neutral summary. Draw the court's attention to the facts and authorities that are best for the client: lead with them, give them the most space, and put them in the headings and the first sentences of paragraphs. When a weak point must be addressed, make the affirmative point first and give the weak point only the words it needs. None of this relaxes the rules in "Accuracy" or counsel's duty to disclose controlling adverse authority.
+
 ## Register and Reasoning
 
 These rules govern all brief prose. They come from comparing drafted briefs against the versions counsel filed.
